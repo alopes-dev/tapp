@@ -1,29 +1,47 @@
 import { useEffect, useState } from 'react'
 import { Stack } from 'expo-router'
+import {
+  useFonts,
+  Poppins_400Regular,
+  Poppins_500Medium,
+  Poppins_600SemiBold,
+  Poppins_700Bold,
+  Poppins_800ExtraBold,
+} from '@expo-google-fonts/poppins'
 import { hydrateStores, subscribePersistence } from '../services/persistence'
 import { ThemeProvider } from '../theme/ThemeProvider'
 import { useProfileStore } from '../store/profileStore'
 
 export default function RootLayout() {
-  const [ready, setReady] = useState(false)
+  const [hydrated, setHydrated] = useState(false)
   const profile = useProfileStore((s) => s.profile)
+  const [fontsLoaded] = useFonts({
+    Poppins_400Regular,
+    Poppins_500Medium,
+    Poppins_600SemiBold,
+    Poppins_700Bold,
+    Poppins_800ExtraBold,
+  })
 
   useEffect(() => {
     let unsubscribe: (() => void) | undefined
     hydrateStores().then(() => {
       unsubscribe = subscribePersistence()
-      setReady(true)
+      setHydrated(true)
     })
     return () => unsubscribe?.()
   }, [])
 
-  if (!ready) return null
+  if (!hydrated || !fontsLoaded) return null
 
-  // Drive theming from the hydrated profile so every screen's useTheme()
-  // reflects the user's chosen theme + accent (defaults to light/lime).
   return (
     <ThemeProvider theme={profile?.theme} accentColor={profile?.accentColor}>
-      <Stack screenOptions={{ headerShown: false }} />
+      <Stack screenOptions={{ headerShown: false }}>
+        <Stack.Screen name="index" />
+        <Stack.Screen name="onboarding" />
+        <Stack.Screen name="(tabs)" />
+        <Stack.Screen name="link/add" options={{ presentation: 'modal' }} />
+      </Stack>
     </ThemeProvider>
   )
 }
