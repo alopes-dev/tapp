@@ -9,6 +9,7 @@ export type ThemeTokens = {
   buttonText: string
   accent: string
   border: string
+  danger: string
   cardRadius: number
 }
 
@@ -24,6 +25,7 @@ export const themes: Record<ThemeName, ThemeTokens> = {
     buttonText: '#FFFFFF',
     accent: DEFAULT_ACCENT,
     border: '#F0F0F0',
+    danger: '#E5484D',
     cardRadius: 22,
   },
   dark: {
@@ -35,6 +37,7 @@ export const themes: Record<ThemeName, ThemeTokens> = {
     buttonText: '#1A1A1A',
     accent: DEFAULT_ACCENT,
     border: 'rgba(255,255,255,0.08)',
+    danger: '#FF6166',
     cardRadius: 22,
   },
   glass: {
@@ -46,6 +49,7 @@ export const themes: Record<ThemeName, ThemeTokens> = {
     buttonText: '#FFFFFF',
     accent: DEFAULT_ACCENT,
     border: 'rgba(255,255,255,0.12)',
+    danger: '#FF6166',
     cardRadius: 24,
   },
   minimal: {
@@ -57,6 +61,7 @@ export const themes: Record<ThemeName, ThemeTokens> = {
     buttonText: '#FFFFFF',
     accent: DEFAULT_ACCENT,
     border: '#EDEDED',
+    danger: '#E5484D',
     cardRadius: 16,
   },
 }

@@ -3,7 +3,7 @@ import { render, fireEvent } from '@testing-library/react-native'
 
 const mockPush = jest.fn()
 jest.mock('expo-router', () => ({ useRouter: () => ({ push: mockPush }) }))
-const mockOpenURL = jest.fn()
+const mockOpenURL = jest.fn((_u?: string) => Promise.resolve())
 jest.mock('react-native/Libraries/Linking/Linking', () => ({
   default: { openURL: (u: string) => mockOpenURL(u) },
   openURL: (u: string) => mockOpenURL(u),

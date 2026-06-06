@@ -21,7 +21,7 @@ export function TextField({ label, error, style, ...rest }: Props) {
             backgroundColor: t.surface,
             borderRadius: 16,
             borderWidth: 1,
-            borderColor: error ? '#E5484D' : t.border,
+            borderColor: error ? t.danger : t.border,
             paddingHorizontal: 14,
             paddingVertical: 12,
             fontFamily: 'Poppins_400Regular',
@@ -33,7 +33,7 @@ export function TextField({ label, error, style, ...rest }: Props) {
         {...rest}
       />
       {error ? (
-        <Text style={{ color: '#E5484D', fontFamily: 'Poppins_400Regular', fontSize: 11, marginTop: 4 }}>
+        <Text style={{ color: t.danger, fontFamily: 'Poppins_400Regular', fontSize: 11, marginTop: 4 }}>
           {error}
         </Text>
       ) : null}

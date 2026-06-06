@@ -123,7 +123,7 @@ export default function Setup() {
             ))}
           </View>
 
-          <PillButton label="Create my wallet" onPress={onCreate} />
+          <PillButton label="Create my wallet" onPress={onCreate} disabled={!name.trim()} />
         </ScrollView>
       </SafeAreaView>
     </View>

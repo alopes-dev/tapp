@@ -26,7 +26,7 @@ export default function Home() {
 
   const openLink = (id: string, url: string) => {
     incrementClicks(id)
-    Linking.openURL(url)
+    Linking.openURL(url).catch(() => {})
   }
 
   return (
