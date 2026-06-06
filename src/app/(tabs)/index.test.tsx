@@ -1,0 +1,53 @@
+import React from 'react'
+import { render, fireEvent } from '@testing-library/react-native'
+
+const mockPush = jest.fn()
+jest.mock('expo-router', () => ({ useRouter: () => ({ push: mockPush }) }))
+const mockOpenURL = jest.fn()
+jest.mock('react-native/Libraries/Linking/Linking', () => ({
+  default: { openURL: (u: string) => mockOpenURL(u) },
+  openURL: (u: string) => mockOpenURL(u),
+}))
+
+import Home from './index'
+import { useProfileStore } from '../../store/profileStore'
+import { useLinksStore } from '../../store/linksStore'
+import { Profile } from '../../types'
+
+const sample: Profile = {
+  id: 'p1', name: 'Robert Fox', username: 'robertfox', bio: 'CEO at Orbix', avatar: '', tags: ['design'],
+  status: 'open', theme: 'light', accentColor: '#C5F24A', avatarShape: 'circle', pinnedLinkId: null,
+  createdAt: '2026-01-01T00:00:00.000Z',
+}
+
+describe('My Wallet home', () => {
+  beforeEach(() => {
+    mockPush.mockClear(); mockOpenURL.mockClear()
+    useProfileStore.setState({ profile: sample })
+    useLinksStore.setState({ links: [], sections: [] })
+  })
+
+  it('renders the profile name, username and status', () => {
+    const { getByText } = render(<Home />)
+    expect(getByText('Robert Fox')).toBeTruthy()
+    expect(getByText('@robertfox')).toBeTruthy()
+    expect(getByText('Open to work')).toBeTruthy()
+  })
+
+  it('routes to add-link when Add new is pressed', () => {
+    const { getByText } = render(<Home />)
+    fireEvent.press(getByText('Add new link'))
+    expect(mockPush).toHaveBeenCalledWith('/link/add')
+  })
+
+  it('opens a link and increments its click counter when tapped', () => {
+    useLinksStore.getState().addLink({
+      category: 'social', platform: 'instagram', label: 'Instagram',
+      url: 'https://instagram.com/robertfox', icon: 'instagram', section: null,
+    })
+    const { getByText } = render(<Home />)
+    fireEvent.press(getByText('Instagram'))
+    expect(mockOpenURL).toHaveBeenCalledWith('https://instagram.com/robertfox')
+    expect(useLinksStore.getState().links[0].clicks).toBe(1)
+  })
+})
