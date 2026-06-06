@@ -1,14 +1,14 @@
 {
   "expo": {
-    "name": "lw-scaffold",
-    "slug": "lw-scaffold",
+    "name": "Link Wallet",
+    "slug": "link-wallet",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
-    "scheme": "lwscaffold",
+    "scheme": "wallet",
     "userInterfaceStyle": "automatic",
     "ios": {
-      "icon": "./assets/expo.icon"
+      "supportsTablet": true
     },
     "android": {
       "adaptiveIcon": {
@@ -35,7 +35,6 @@
           }
         }
       ],
-      "expo-sharing",
       "expo-font"
     ],
     "experiments": {
