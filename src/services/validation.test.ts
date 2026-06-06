@@ -13,7 +13,7 @@ describe('validateUrl', () => {
     expect(validateUrl('').valid).toBe(false)
     const r = validateUrl('not a url')
     expect(r.valid).toBe(false)
-    expect(r.error.length).toBeGreaterThan(0)
+    if (!r.valid) expect(r.error.length).toBeGreaterThan(0)
   })
 })
 
