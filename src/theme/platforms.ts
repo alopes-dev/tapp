@@ -53,6 +53,7 @@ export function buildPlatformUrl(key: string, value: string): string {
     case 'phone':
       return `tel:${v}`
     case 'whatsapp':
+      // wa.me expects digits only (no leading "+"); strip all non-digits.
       return `https://wa.me/${v.replace(/[^\d]/g, '')}`
     case 'website':
     case 'notion':

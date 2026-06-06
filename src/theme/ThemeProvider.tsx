@@ -1,4 +1,4 @@
-import React, { createContext, useContext } from 'react'
+import React, { createContext, useContext, useMemo } from 'react'
 import { ThemeName } from '../types'
 import { getTokens, ThemeTokens, DEFAULT_ACCENT } from './tokens'
 
@@ -13,7 +13,9 @@ export function ThemeProvider({
   accentColor?: string
   children: React.ReactNode
 }) {
-  const tokens = getTokens(theme, accentColor)
+  // Memoize so the context value keeps a stable identity across renders and
+  // only changes when the theme or accent actually changes.
+  const tokens = useMemo(() => getTokens(theme, accentColor), [theme, accentColor])
   return <ThemeContext.Provider value={tokens}>{children}</ThemeContext.Provider>
 }
 

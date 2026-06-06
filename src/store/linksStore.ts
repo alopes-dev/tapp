@@ -27,7 +27,15 @@ export const useLinksStore = create<LinksState>((set) => ({
     set((s) => ({
       links: [
         ...s.links,
-        { ...input, id: genId('lnk'), order: s.links.length, active: true, clicks: 0 },
+        // Derive order from the current max so it never collides with an
+        // existing link's order after a delete (length could reuse a value).
+        {
+          ...input,
+          id: genId('lnk'),
+          order: s.links.reduce((max, l) => Math.max(max, l.order + 1), 0),
+          active: true,
+          clicks: 0,
+        },
       ],
     })),
   updateLink: (id, patch) =>
