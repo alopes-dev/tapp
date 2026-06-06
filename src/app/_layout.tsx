@@ -1,15 +1,20 @@
-import { DarkTheme, DefaultTheme, ThemeProvider } from 'expo-router';
-import { useColorScheme } from 'react-native';
+import { useEffect, useState } from 'react'
+import { Stack } from 'expo-router'
+import { hydrateStores, subscribePersistence } from '../services/persistence'
 
-import { AnimatedSplashOverlay } from '@/components/animated-icon';
-import AppTabs from '@/components/app-tabs';
+export default function RootLayout() {
+  const [ready, setReady] = useState(false)
 
-export default function TabLayout() {
-  const colorScheme = useColorScheme();
-  return (
-    <ThemeProvider value={colorScheme === 'dark' ? DarkTheme : DefaultTheme}>
-      <AnimatedSplashOverlay />
-      <AppTabs />
-    </ThemeProvider>
-  );
+  useEffect(() => {
+    let unsubscribe: (() => void) | undefined
+    hydrateStores().then(() => {
+      unsubscribe = subscribePersistence()
+      setReady(true)
+    })
+    return () => unsubscribe?.()
+  }, [])
+
+  if (!ready) return null
+
+  return <Stack screenOptions={{ headerShown: false }} />
 }
