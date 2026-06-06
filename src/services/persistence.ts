@@ -1,0 +1,56 @@
+import { Profile, Link, Section, Analytics } from '../types'
+import { loadJSON, saveJSON, StorageKeys } from './storage'
+import { debounce } from './debounce'
+import { useProfileStore } from '../store/profileStore'
+import { useLinksStore } from '../store/linksStore'
+import { useAnalyticsStore } from '../store/analyticsStore'
+import { useDiscoveryStore } from '../store/discoveryStore'
+
+export async function hydrateStores(): Promise<void> {
+  const profile = await loadJSON<Profile | null>(StorageKeys.profile, null)
+  const links = await loadJSON<Link[]>(StorageKeys.links, [])
+  const sections = await loadJSON<Section[]>(StorageKeys.sections, [])
+  const analytics = await loadJSON<Analytics>(StorageKeys.analytics, {
+    profileViews: 0,
+    lastViewedAt: null,
+    linkClicks: {},
+  })
+  const follows = await loadJSON<string[]>(StorageKeys.follows, [])
+
+  if (profile) useProfileStore.setState({ profile })
+  useLinksStore.setState({ links, sections })
+  useAnalyticsStore.setState({
+    profileViews: analytics.profileViews,
+    lastViewedAt: analytics.lastViewedAt,
+    linkClicks: analytics.linkClicks,
+  })
+  useDiscoveryStore.setState({ follows })
+}
+
+export async function persistNow(): Promise<void> {
+  const { profile } = useProfileStore.getState()
+  const { links, sections } = useLinksStore.getState()
+  const { profileViews, lastViewedAt, linkClicks } = useAnalyticsStore.getState()
+  const { follows } = useDiscoveryStore.getState()
+
+  await saveJSON(StorageKeys.profile, profile)
+  await saveJSON(StorageKeys.links, links)
+  await saveJSON(StorageKeys.sections, sections)
+  await saveJSON(StorageKeys.analytics, { profileViews, lastViewedAt, linkClicks })
+  await saveJSON(StorageKeys.follows, follows)
+}
+
+const debouncedPersist = debounce(() => {
+  void persistNow()
+}, 300)
+
+/** Subscribe all stores so any change is persisted (debounced). Returns an unsubscribe fn. */
+export function subscribePersistence(): () => void {
+  const unsubs = [
+    useProfileStore.subscribe(debouncedPersist),
+    useLinksStore.subscribe(debouncedPersist),
+    useAnalyticsStore.subscribe(debouncedPersist),
+    useDiscoveryStore.subscribe(debouncedPersist),
+  ]
+  return () => unsubs.forEach((u) => u())
+}
