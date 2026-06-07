@@ -6,6 +6,7 @@ export const StorageKeys = {
   sections: 'lw:sections',
   analytics: 'lw:analytics',
   follows: 'lw:follows',
+  wallets: 'lw:wallets',
 } as const
 
 export async function loadJSON<T>(key: string, fallback: T): Promise<T> {

@@ -1,10 +1,13 @@
-import { Profile, Link, Section, Analytics } from '../types'
+import { Profile, Link, Section, Analytics, Wallet } from '../types'
 import { loadJSON, saveJSON, StorageKeys } from './storage'
 import { debounce } from './debounce'
 import { useProfileStore } from '../store/profileStore'
 import { useLinksStore } from '../store/linksStore'
 import { useAnalyticsStore } from '../store/analyticsStore'
 import { useDiscoveryStore } from '../store/discoveryStore'
+import { useWalletsStore } from '../store/walletsStore'
+
+type WalletsBlob = { wallets: Wallet[]; activeId: string | null }
 
 export async function hydrateStores(): Promise<void> {
   const profile = await loadJSON<Profile | null>(StorageKeys.profile, null)
@@ -16,6 +19,7 @@ export async function hydrateStores(): Promise<void> {
     linkClicks: {},
   })
   const follows = await loadJSON<string[]>(StorageKeys.follows, [])
+  const walletsBlob = await loadJSON<WalletsBlob>(StorageKeys.wallets, { wallets: [], activeId: null })
 
   if (profile) useProfileStore.setState({ profile })
   useLinksStore.setState({ links, sections })
@@ -25,6 +29,7 @@ export async function hydrateStores(): Promise<void> {
     linkClicks: analytics.linkClicks,
   })
   useDiscoveryStore.setState({ follows })
+  useWalletsStore.setState({ wallets: walletsBlob.wallets, activeId: walletsBlob.activeId })
 }
 
 export async function persistNow(): Promise<void> {
@@ -32,12 +37,14 @@ export async function persistNow(): Promise<void> {
   const { links, sections } = useLinksStore.getState()
   const { profileViews, lastViewedAt, linkClicks } = useAnalyticsStore.getState()
   const { follows } = useDiscoveryStore.getState()
+  const { wallets, activeId } = useWalletsStore.getState()
 
   await saveJSON(StorageKeys.profile, profile)
   await saveJSON(StorageKeys.links, links)
   await saveJSON(StorageKeys.sections, sections)
   await saveJSON(StorageKeys.analytics, { profileViews, lastViewedAt, linkClicks })
   await saveJSON(StorageKeys.follows, follows)
+  await saveJSON(StorageKeys.wallets, { wallets, activeId })
 }
 
 const debouncedPersist = debounce(() => {
@@ -51,6 +58,7 @@ export function subscribePersistence(): () => void {
     useLinksStore.subscribe(debouncedPersist),
     useAnalyticsStore.subscribe(debouncedPersist),
     useDiscoveryStore.subscribe(debouncedPersist),
+    useWalletsStore.subscribe(debouncedPersist),
   ]
   return () => unsubs.forEach((u) => u())
 }

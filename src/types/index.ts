@@ -48,3 +48,21 @@ export type SampleWallet = {
   profile: Profile
   links: Link[]
 }
+
+export type WalletType = 'business' | 'personal' | 'creative'
+
+// A swipeable wallet identity on the Home screen. The primary wallet is seeded
+// from the user's Profile; additional wallets are standalone identities.
+export type Wallet = {
+  id: string
+  type: WalletType
+  label: string // e.g. "Business"
+  sublabel: string // e.g. "profile"
+  name: string
+  bio: string
+  avatar: string
+  connectedCount: number
+  directMode: boolean
+  activeLinkCount: number
+  linkPlatforms: string[] // platform keys for the icon row
+}
