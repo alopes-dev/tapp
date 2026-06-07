@@ -10,46 +10,62 @@ export const Screen = styled(View)`
 export const Safe = styled(SafeAreaView)`
   flex: 1;
 `
-export const Scroll = styled(ScrollView).attrs({ contentContainerStyle: { padding: 16, paddingBottom: 40 } })``
+export const Scroll = styled(ScrollView).attrs({ contentContainerStyle: { paddingBottom: 40 } })``
 
-export const HeaderRow = styled(View)`
+export const Header = styled(View)`
   flex-direction: row;
   align-items: center;
-  margin-bottom: 14px;
+  padding: 0 16px;
+  margin-bottom: 4px;
 `
-export const BackButton = styled(Pressable)`
-  margin-right: 10px;
+export const BackBtn = styled(Pressable)`
+  width: 36px;
+  height: 36px;
+  border-radius: 18px;
+  background-color: ${({ theme }) => theme.colors.surface};
+  align-items: center;
+  justify-content: center;
 `
 export const HeaderTitle = styled(Text)`
-  font-family: Poppins_700Bold;
-  font-size: 16px;
-  color: ${({ theme }) => theme.colors.text};
-`
-
-export const SectionCard = styled(Card)`
-  margin-bottom: 14px;
-`
-export const SectionTitle = styled(Text)`
+  flex: 1;
+  text-align: center;
   font-family: Poppins_600SemiBold;
-  font-size: 13px;
+  font-size: 17px;
   color: ${({ theme }) => theme.colors.text};
-  margin-bottom: 10px;
+`
+export const HeaderSpacer = styled(View)`
+  width: 36px;
 `
 
-export const PopularRow = styled(View)`
-  flex-direction: row;
-  justify-content: space-between;
+export const TopCard = styled(Card)`
+  margin: 16px 16px 0 16px;
 `
-export const PopularItem = styled(Pressable)`
-  align-items: center;
+export const CardTitle = styled(Text)`
+  font-family: Poppins_700Bold;
+  font-size: 18px;
+  color: ${({ theme }) => theme.colors.text};
 `
-export const PopularLabel = styled(Text)`
-  font-family: Poppins_500Medium;
-  font-size: 10px;
+export const CardSubtitle = styled(Text)`
+  font-family: Poppins_400Regular;
+  font-size: 13px;
   color: ${({ theme }) => theme.colors.textSecondary};
   margin-top: 4px;
 `
 
+export const SectionLabel = styled(Text)`
+  font-family: Poppins_700Bold;
+  font-size: 16px;
+  color: ${({ theme }) => theme.colors.text};
+  margin: 24px 16px 0 16px;
+`
+export const ListWrap = styled(View)`
+  margin-top: 12px;
+`
+export const ListContent = { paddingHorizontal: 16, gap: 20 }
+
+export const SelectedCard = styled(Card)`
+  margin: 14px 16px 0 16px;
+`
 export const SelectedHeader = styled(View)`
   flex-direction: row;
   align-items: center;
@@ -62,14 +78,6 @@ export const SelectedName = styled(Text)`
   margin-left: 10px;
 `
 
-export const BrowseRow = styled(Pressable)`
-  flex-direction: row;
-  align-items: center;
-  padding: 8px 0;
-`
-export const BrowseLabel = styled(Text)`
-  font-family: Poppins_500Medium;
-  font-size: 14px;
-  color: ${({ theme }) => theme.colors.text};
-  margin-left: 12px;
+export const PromoWrap = styled(View)`
+  margin: 24px 16px 0 16px;
 `

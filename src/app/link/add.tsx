@@ -1,24 +1,31 @@
 import React, { useMemo, useState } from 'react'
+import { FlatList } from 'react-native'
 import { useRouter } from 'expo-router'
 import { Ionicons } from '@expo/vector-icons'
 import { useTheme } from 'styled-components/native'
+import { SearchBar } from '../../components/SearchBar/SearchBar'
+import { PlatformItem, PopularPlatform } from '../../components/PlatformItem/PlatformItem'
+import { PromoBanner } from '../../components/PromoBanner/PromoBanner'
 import { PlatformIcon } from '../../components/PlatformIcon'
 import { TextField } from '../../components/TextField'
 import { PillButton } from '../../components/PillButton'
-import { platforms, getPlatform, buildPlatformUrl } from '../../theme/platforms'
+import { getPlatform, buildPlatformUrl } from '../../theme/platforms'
 import { useLinksStore } from '../../store/linksStore'
 import { validateUrl } from '../../services/validation'
-import { LinkCategory } from '../../types'
 import * as S from './add.styles'
 
-const POPULAR = ['instagram', 'twitter', 'linkedin', 'github']
-const CATEGORY_ORDER: LinkCategory[] = ['social', 'portfolio', 'contact']
-const CATEGORY_TITLE: Record<LinkCategory, string> = {
-  social: 'Social',
-  portfolio: 'Portfolio',
-  contact: 'Contact',
-  custom: 'Custom',
-}
+const mostPopular: PopularPlatform[] = [
+  { id: 'facebook', label: 'Facebook', icon: 'facebook', color: '#1877F2' },
+  { id: 'twitter', label: 'Twitter', icon: 'twitter', color: '#1DA1F2' },
+  { id: 'linkedin', label: 'LinkedIn', icon: 'linkedin', color: '#0A66C2' },
+  { id: 'snapchat', label: 'SnapChat', icon: 'snapchat', color: '#FFFC00', iconColor: '#0A0A0A' },
+  { id: 'instagram', label: 'Instagram', icon: 'instagram', color: '#E1306C' },
+  { id: 'youtube', label: 'YouTube', icon: 'youtube', color: '#FF0000' },
+  { id: 'tiktok', label: 'TikTok', icon: 'tiktok', color: '#0A0A0A' },
+  { id: 'github', label: 'GitHub', icon: 'github', color: '#333333' },
+  { id: 'behance', label: 'Behance', icon: 'behance', color: '#1769FF' },
+  { id: 'dribbble', label: 'Dribbble', icon: 'dribbble', color: '#EA4C89' },
+]
 
 export default function AddLink() {
   const theme = useTheme()
@@ -30,16 +37,11 @@ export default function AddLink() {
   const [value, setValue] = useState('')
   const [error, setError] = useState<string | undefined>(undefined)
 
-  const byCategory = useMemo(() => {
+  // Filter the Most Popular list by label (case-insensitive). Existing behaviour.
+  const filtered = useMemo(() => {
     const q = query.trim().toLowerCase()
-    const groups: Record<string, string[]> = {}
-    for (const key of Object.keys(platforms)) {
-      const def = platforms[key]
-      if (q && !def.label.toLowerCase().includes(q) && !key.includes(q)) continue
-      groups[def.category] = groups[def.category] ?? []
-      groups[def.category].push(key)
-    }
-    return groups
+    if (!q) return mostPopular
+    return mostPopular.filter((p) => p.label.toLowerCase().includes(q))
   }, [query])
 
   const onAdd = () => {
@@ -56,14 +58,7 @@ export default function AddLink() {
       return
     }
     const def = getPlatform(selected)
-    addLink({
-      category: def.category,
-      platform: selected,
-      label: def.label,
-      url,
-      icon: selected,
-      section: null,
-    })
+    addLink({ category: def.category, platform: selected, label: def.label, url, icon: selected, section: null })
     router.back()
   }
 
@@ -71,39 +66,34 @@ export default function AddLink() {
     <S.Screen>
       <S.Safe>
         <S.Scroll>
-          <S.HeaderRow>
-            <S.BackButton onPress={() => router.back()}>
-              <Ionicons name="chevron-back" size={22} color={theme.colors.text} />
-            </S.BackButton>
+          <S.Header>
+            <S.BackBtn onPress={() => router.back()} accessibilityRole="button" accessibilityLabel="Back">
+              <Ionicons name="chevron-back" size={20} color={theme.colors.text} />
+            </S.BackBtn>
             <S.HeaderTitle>Add new social link</S.HeaderTitle>
-          </S.HeaderRow>
+            <S.HeaderSpacer />
+          </S.Header>
 
-          <S.SectionCard>
-            <TextField
-              label="Search"
-              placeholder="Search links"
-              value={query}
-              autoCapitalize="none"
-              onChangeText={setQuery}
+          <S.TopCard>
+            <S.CardTitle>Add social link</S.CardTitle>
+            <S.CardSubtitle>Add new social link from the social platform</S.CardSubtitle>
+            <SearchBar value={query} onChangeText={setQuery} />
+          </S.TopCard>
+
+          <S.SectionLabel>Most Popular</S.SectionLabel>
+          <S.ListWrap>
+            <FlatList
+              data={filtered}
+              horizontal
+              showsHorizontalScrollIndicator={false}
+              keyExtractor={(p) => p.id}
+              contentContainerStyle={S.ListContent}
+              renderItem={({ item }) => <PlatformItem platform={item} onPress={setSelected} />}
             />
-          </S.SectionCard>
+          </S.ListWrap>
 
-          {/* most popular */}
-          <S.SectionCard>
-            <S.SectionTitle>Most Popular</S.SectionTitle>
-            <S.PopularRow>
-              {POPULAR.map((key) => (
-                <S.PopularItem key={key} onPress={() => setSelected(key)}>
-                  <PlatformIcon platform={key} size={48} />
-                  <S.PopularLabel>{getPlatform(key).label}</S.PopularLabel>
-                </S.PopularItem>
-              ))}
-            </S.PopularRow>
-          </S.SectionCard>
-
-          {/* selected platform input */}
           {selected ? (
-            <S.SectionCard>
+            <S.SelectedCard>
               <S.SelectedHeader>
                 <PlatformIcon platform={selected} size={40} />
                 <S.SelectedName>{getPlatform(selected).label}</S.SelectedName>
@@ -120,23 +110,16 @@ export default function AddLink() {
                 error={error}
               />
               <PillButton label="Add link" onPress={onAdd} />
-            </S.SectionCard>
+            </S.SelectedCard>
           ) : null}
 
-          {/* category browse */}
-          {CATEGORY_ORDER.map((cat) =>
-            byCategory[cat] && byCategory[cat].length > 0 ? (
-              <S.SectionCard key={cat}>
-                <S.SectionTitle>{CATEGORY_TITLE[cat]}</S.SectionTitle>
-                {byCategory[cat].map((key) => (
-                  <S.BrowseRow key={key} onPress={() => setSelected(key)}>
-                    <PlatformIcon platform={key} size={34} />
-                    <S.BrowseLabel>{getPlatform(key).label}</S.BrowseLabel>
-                  </S.BrowseRow>
-                ))}
-              </S.SectionCard>
-            ) : null
-          )}
+          <S.PromoWrap>
+            <PromoBanner
+              headline={'All the professional\nin one place'}
+              image={{ uri: 'https://images.unsplash.com/photo-1521737711867-e3b97375f902?auto=format&fit=crop&w=600&q=80' }}
+              onPlay={() => {}}
+            />
+          </S.PromoWrap>
         </S.Scroll>
       </S.Safe>
     </S.Screen>

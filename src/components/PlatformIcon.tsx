@@ -7,6 +7,8 @@ type IconDef = { lib: 'fa5' | 'ion' | 'feather'; name: string }
 
 // Brand icons via FontAwesome5; non-brand platforms fall back to Ionicons/Feather.
 const ICONS: Record<string, IconDef> = {
+  facebook: { lib: 'fa5', name: 'facebook' },
+  snapchat: { lib: 'fa5', name: 'snapchat' },
   instagram: { lib: 'fa5', name: 'instagram' },
   linkedin: { lib: 'fa5', name: 'linkedin-in' },
   twitter: { lib: 'fa5', name: 'twitter' },

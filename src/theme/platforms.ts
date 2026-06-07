@@ -11,6 +11,8 @@ export type PlatformDef = {
 }
 
 export const platforms: Record<string, PlatformDef> = {
+  facebook: { key: 'facebook', label: 'Facebook', category: 'social', color: '#1877F2', icon: '📘', template: 'https://facebook.com/{h}' },
+  snapchat: { key: 'snapchat', label: 'SnapChat', category: 'social', color: '#FFFC00', icon: '👻', template: 'https://snapchat.com/add/{h}' },
   instagram: { key: 'instagram', label: 'Instagram', category: 'social', color: '#E1306C', icon: '📷', template: 'https://instagram.com/{h}' },
   linkedin: { key: 'linkedin', label: 'LinkedIn', category: 'social', color: '#0A66C2', icon: '💼', template: 'https://linkedin.com/in/{h}' },
   twitter: { key: 'twitter', label: 'X / Twitter', category: 'social', color: '#1A1A1A', icon: '𝕏', template: 'https://x.com/{h}' },
