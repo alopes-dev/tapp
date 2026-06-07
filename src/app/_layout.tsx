@@ -8,12 +8,12 @@ import {
   Poppins_700Bold,
   Poppins_800ExtraBold,
 } from '@expo-google-fonts/poppins'
+import { GestureHandlerRootView } from 'react-native-gesture-handler'
 import { ThemeProvider as StyledThemeProvider } from 'styled-components/native'
 import { hydrateStores, subscribePersistence } from '../services/persistence'
 import { useProfileStore } from '../store/profileStore'
 import { getTokens } from '../theme/tokens'
 import { buildTheme } from '../theme'
-import * as S from './_layout.styles'
 
 export default function RootLayout() {
   const [hydrated, setHydrated] = useState(false)
@@ -42,7 +42,7 @@ export default function RootLayout() {
   const styledTheme = buildTheme(getTokens(profile?.theme ?? 'light', profile?.accentColor))
 
   return (
-    <S.Root>
+    <GestureHandlerRootView style={{ flex: 1 }}>
       <StyledThemeProvider theme={styledTheme}>
         <Stack screenOptions={{ headerShown: false }}>
           <Stack.Screen name="index" />
@@ -54,6 +54,6 @@ export default function RootLayout() {
           <Stack.Screen name="share" options={{ presentation: 'modal' }} />
         </Stack>
       </StyledThemeProvider>
-    </S.Root>
+    </GestureHandlerRootView>
   )
 }
