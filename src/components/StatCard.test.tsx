@@ -1,5 +1,5 @@
 import React from 'react'
-import { render } from '@testing-library/react-native'
+import { render } from '../test/render'
 import { StatCard } from './StatCard'
 
 describe('StatCard', () => {

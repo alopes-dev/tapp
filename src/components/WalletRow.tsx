@@ -1,9 +1,7 @@
 import React from 'react'
-import { View, Text, Pressable } from 'react-native'
 import { Profile } from '../types'
-import { useTheme } from '../theme/ThemeProvider'
-import { Card } from './Card'
 import { Avatar } from './Avatar'
+import * as S from './WalletRow.styles'
 
 export function WalletRow({
   profile,
@@ -18,47 +16,25 @@ export function WalletRow({
   onToggleFollow: () => void
   followTestID?: string
 }) {
-  const t = useTheme()
   return (
-    <Card style={{ marginBottom: 10 }}>
-      <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-        <Pressable
-          onPress={onPress}
-          accessibilityRole="button"
-          style={{ flex: 1, flexDirection: 'row', alignItems: 'center' }}
-        >
+    <S.RowCard>
+      <S.Row>
+        <S.Main onPress={onPress} accessibilityRole="button">
           <Avatar uri={profile.avatar || undefined} name={profile.name} size={44} shape={profile.avatarShape} />
-          <View style={{ flex: 1, marginLeft: 12 }}>
-            <Text style={{ fontFamily: 'Poppins_600SemiBold', fontSize: 14, color: t.textPrimary }}>
-              {profile.name}
-            </Text>
-            <Text style={{ fontFamily: 'Poppins_400Regular', fontSize: 11, color: t.textSecondary }}>
-              @{profile.username}
-            </Text>
-          </View>
-        </Pressable>
-        <Pressable
+          <S.Info>
+            <S.Name>{profile.name}</S.Name>
+            <S.Username>@{profile.username}</S.Username>
+          </S.Info>
+        </S.Main>
+        <S.FollowButton
           testID={followTestID}
+          $following={following}
           onPress={onToggleFollow}
           accessibilityRole="button"
-          style={{
-            backgroundColor: following ? t.border : t.buttonBg,
-            borderRadius: 20,
-            paddingHorizontal: 14,
-            paddingVertical: 7,
-          }}
         >
-          <Text
-            style={{
-              fontFamily: 'Poppins_600SemiBold',
-              fontSize: 12,
-              color: following ? t.textPrimary : t.buttonText,
-            }}
-          >
-            {following ? 'Following' : 'Follow'}
-          </Text>
-        </Pressable>
-      </View>
-    </Card>
+          <S.FollowText $following={following}>{following ? 'Following' : 'Follow'}</S.FollowText>
+        </S.FollowButton>
+      </S.Row>
+    </S.RowCard>
   )
 }

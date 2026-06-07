@@ -1,7 +1,6 @@
 import React from 'react'
-import { View, Image, Text } from 'react-native'
 import { AvatarShape } from '../types'
-import { useTheme } from '../theme/ThemeProvider'
+import * as S from './Avatar.styles'
 
 const RADIUS: Record<AvatarShape, (s: number) => number> = {
   circle: (s) => s / 2,
@@ -20,26 +19,14 @@ export function Avatar({
   size?: number
   shape?: AvatarShape
 }) {
-  const t = useTheme()
   const radius = RADIUS[shape](size)
   if (uri) {
-    return <Image source={{ uri }} style={{ width: size, height: size, borderRadius: radius }} />
+    return <S.ImageAvatar source={{ uri }} $size={size} $radius={radius} />
   }
   const initials = name.trim().slice(0, 1).toUpperCase() || '?'
   return (
-    <View
-      style={{
-        width: size,
-        height: size,
-        borderRadius: radius,
-        backgroundColor: t.border,
-        alignItems: 'center',
-        justifyContent: 'center',
-      }}
-    >
-      <Text style={{ fontFamily: 'Poppins_700Bold', fontSize: size * 0.4, color: t.textSecondary }}>
-        {initials}
-      </Text>
-    </View>
+    <S.Initials $size={size} $radius={radius}>
+      <S.InitialsText $fontSize={size * 0.4}>{initials}</S.InitialsText>
+    </S.Initials>
   )
 }

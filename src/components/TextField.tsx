@@ -1,6 +1,7 @@
 import React from 'react'
-import { View, Text, TextInput, TextInputProps } from 'react-native'
-import { useTheme } from '../theme/ThemeProvider'
+import { TextInputProps } from 'react-native'
+import { useTheme } from 'styled-components/native'
+import * as S from './TextField.styles'
 
 type Props = TextInputProps & {
   label: string
@@ -8,35 +9,17 @@ type Props = TextInputProps & {
 }
 
 export function TextField({ label, error, style, ...rest }: Props) {
-  const t = useTheme()
+  const theme = useTheme()
   return (
-    <View style={{ marginBottom: 16 }}>
-      <Text style={{ color: t.textSecondary, fontFamily: 'Poppins_500Medium', fontSize: 12, marginBottom: 6 }}>
-        {label}
-      </Text>
-      <TextInput
-        placeholderTextColor={t.textSecondary}
-        style={[
-          {
-            backgroundColor: t.surface,
-            borderRadius: 16,
-            borderWidth: 1,
-            borderColor: error ? t.danger : t.border,
-            paddingHorizontal: 14,
-            paddingVertical: 12,
-            fontFamily: 'Poppins_400Regular',
-            fontSize: 14,
-            color: t.textPrimary,
-          },
-          style,
-        ]}
+    <S.Container>
+      <S.FieldLabel>{label}</S.FieldLabel>
+      <S.StyledInput
+        $hasError={!!error}
+        placeholderTextColor={theme.colors.textSecondary}
+        style={style}
         {...rest}
       />
-      {error ? (
-        <Text style={{ color: t.danger, fontFamily: 'Poppins_400Regular', fontSize: 11, marginTop: 4 }}>
-          {error}
-        </Text>
-      ) : null}
-    </View>
+      {error ? <S.ErrorText>{error}</S.ErrorText> : null}
+    </S.Container>
   )
 }

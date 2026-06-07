@@ -1,9 +1,9 @@
 import React from 'react'
-import { View, Pressable } from 'react-native'
 import { useRouter } from 'expo-router'
 import { Ionicons } from '@expo/vector-icons'
+import { useTheme } from 'styled-components/native'
 import type { BottomTabBarProps } from '@react-navigation/bottom-tabs'
-import { useTheme } from '../theme/ThemeProvider'
+import * as S from './TabBar.styles'
 
 type IoniconName = React.ComponentProps<typeof Ionicons>['name']
 
@@ -16,7 +16,7 @@ const ICONS: Record<string, { active: IoniconName; inactive: IoniconName }> = {
 }
 
 export function TabBar({ state, navigation }: BottomTabBarProps) {
-  const t = useTheme()
+  const theme = useTheme()
   const router = useRouter()
   const routes = state.routes
   const mid = Math.ceil(routes.length / 2)
@@ -28,51 +28,30 @@ export function TabBar({ state, navigation }: BottomTabBarProps) {
     const icons = ICONS[route.name]
     const name: IoniconName = icons ? (isActive ? icons.active : icons.inactive) : 'ellipse-outline'
     return (
-      <Pressable
+      <S.Tab
         key={route.key}
         testID={`tab-${route.name}`}
         accessibilityRole="button"
         accessibilityState={{ selected: isActive }}
         onPress={() => navigation.navigate(route.name)}
-        style={{ flex: 1, alignItems: 'center' }}
       >
-        <Ionicons name={name} size={24} color={isActive ? t.accent : t.textSecondary} />
-      </Pressable>
+        <Ionicons name={name} size={24} color={isActive ? theme.colors.accent : theme.colors.textSecondary} />
+      </S.Tab>
     )
   }
 
   return (
-    <View
-      style={{
-        flexDirection: 'row',
-        alignItems: 'center',
-        backgroundColor: t.surface,
-        borderTopWidth: 1,
-        borderTopColor: t.border,
-        paddingHorizontal: 16,
-        paddingTop: 10,
-        paddingBottom: 28,
-      }}
-    >
+    <S.Bar>
       {left.map(renderTab)}
-      <Pressable
+      <S.Fab
         testID="tab-fab"
         accessibilityRole="button"
         accessibilityLabel="Add link"
         onPress={() => router.push('/link/add')}
-        style={{
-          width: 52,
-          height: 52,
-          borderRadius: 26,
-          backgroundColor: t.buttonBg,
-          alignItems: 'center',
-          justifyContent: 'center',
-          marginHorizontal: 4,
-        }}
       >
-        <Ionicons name="add" size={30} color={t.accent} />
-      </Pressable>
+        <Ionicons name="add" size={30} color={theme.colors.accent} />
+      </S.Fab>
       {right.map(renderTab)}
-    </View>
+    </S.Bar>
   )
 }
