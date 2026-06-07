@@ -4,9 +4,7 @@ import { SafeAreaView } from 'react-native-safe-area-context'
 import { useRouter } from 'expo-router'
 import { useTheme } from '../../theme/ThemeProvider'
 import { Card } from '../../components/Card'
-import { Avatar } from '../../components/Avatar'
-import { StatusBadge } from '../../components/StatusBadge'
-import { TagChip } from '../../components/TagChip'
+import { ProfileCard } from '../../components/ProfileCard'
 import { PillButton } from '../../components/PillButton'
 import { EmptyState } from '../../components/EmptyState'
 import { LinkRow } from '../../components/LinkRow'
@@ -60,48 +58,9 @@ export default function Home() {
           </View>
 
           {/* profile card */}
-          <Card style={{ marginBottom: 14 }}>
-            <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
-              <View style={{ flex: 1 }}>
-                <Text style={{ fontFamily: 'Poppins_700Bold', fontSize: 18, color: t.textPrimary }}>
-                  {profile.name}
-                </Text>
-                <Text style={{ fontFamily: 'Poppins_400Regular', fontSize: 12, color: t.textSecondary }}>
-                  @{profile.username}
-                </Text>
-              </View>
-              <Avatar uri={profile.avatar || undefined} name={profile.name} size={56} shape={profile.avatarShape} />
-            </View>
-            {profile.bio ? (
-              <Text
-                style={{
-                  fontFamily: 'Poppins_400Regular',
-                  fontSize: 13,
-                  color: t.textSecondary,
-                  marginTop: 8,
-                }}
-              >
-                {profile.bio}
-              </Text>
-            ) : null}
-            {profile.tags.length > 0 ? (
-              <View style={{ flexDirection: 'row', flexWrap: 'wrap', marginTop: 10 }}>
-                {profile.tags.map((tag) => (
-                  <TagChip key={tag} label={tag} />
-                ))}
-              </View>
-            ) : null}
-            <View
-              style={{
-                marginTop: 12,
-                paddingTop: 10,
-                borderTopWidth: 1,
-                borderTopColor: t.border,
-              }}
-            >
-              <StatusBadge status={profile.status} />
-            </View>
-          </Card>
+          <View style={{ marginBottom: 14 }}>
+            <ProfileCard profile={profile} onPress={() => router.push('/profile/edit' as any)} />
+          </View>
 
           {/* add new */}
           <Card style={{ marginBottom: 14 }}>
