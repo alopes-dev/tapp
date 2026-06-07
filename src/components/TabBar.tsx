@@ -1,14 +1,18 @@
 import React from 'react'
-import { View, Pressable, Text } from 'react-native'
+import { View, Pressable } from 'react-native'
 import { useRouter } from 'expo-router'
+import { Ionicons } from '@expo/vector-icons'
 import type { BottomTabBarProps } from '@react-navigation/bottom-tabs'
 import { useTheme } from '../theme/ThemeProvider'
 
-const ICON: Record<string, string> = {
-  index: '🏠',
-  discover: '🔳',
-  analytics: '📊',
-  settings: '⚙️',
+type IoniconName = React.ComponentProps<typeof Ionicons>['name']
+
+// Per route: filled glyph when active, outline when inactive (see https://icons.expo.fyi).
+const ICONS: Record<string, { active: IoniconName; inactive: IoniconName }> = {
+  index: { active: 'home', inactive: 'home-outline' },
+  discover: { active: 'grid', inactive: 'grid-outline' },
+  analytics: { active: 'stats-chart', inactive: 'stats-chart-outline' },
+  settings: { active: 'settings', inactive: 'settings-outline' },
 }
 
 export function TabBar({ state, navigation }: BottomTabBarProps) {
@@ -21,14 +25,18 @@ export function TabBar({ state, navigation }: BottomTabBarProps) {
 
   const renderTab = (route: { key: string; name: string }) => {
     const isActive = state.routes[state.index].key === route.key
+    const icons = ICONS[route.name]
+    const name: IoniconName = icons ? (isActive ? icons.active : icons.inactive) : 'ellipse-outline'
     return (
       <Pressable
         key={route.key}
         testID={`tab-${route.name}`}
+        accessibilityRole="button"
+        accessibilityState={{ selected: isActive }}
         onPress={() => navigation.navigate(route.name)}
         style={{ flex: 1, alignItems: 'center' }}
       >
-        <Text style={{ fontSize: 18, opacity: isActive ? 1 : 0.4 }}>{ICON[route.name] ?? '•'}</Text>
+        <Ionicons name={name} size={24} color={isActive ? t.accent : t.textSecondary} />
       </Pressable>
     )
   }
@@ -54,6 +62,8 @@ export function TabBar({ state, navigation }: BottomTabBarProps) {
       {left.map(renderTab)}
       <Pressable
         testID="tab-fab"
+        accessibilityRole="button"
+        accessibilityLabel="Add link"
         onPress={() => router.push('/link/add')}
         style={{
           width: 52,
@@ -65,7 +75,7 @@ export function TabBar({ state, navigation }: BottomTabBarProps) {
           marginHorizontal: 4,
         }}
       >
-        <Text style={{ color: t.accent, fontSize: 26, fontFamily: 'Poppins_600SemiBold', lineHeight: 30 }}>+</Text>
+        <Ionicons name="add" size={30} color={t.accent} />
       </Pressable>
       {right.map(renderTab)}
     </View>
