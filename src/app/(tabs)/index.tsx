@@ -1,15 +1,19 @@
-import React from 'react'
+import React, { useEffect } from 'react'
 import { Pressable, Linking } from 'react-native'
 import { useRouter } from 'expo-router'
 import { Ionicons } from '@expo/vector-icons'
 import { useTheme } from 'styled-components/native'
-import { ProfileCard } from '../../components/ProfileCard'
+import { WalletCarousel } from '../../components/WalletCarousel/WalletCarousel'
+import { ActiveLinksCard } from '../../components/ActiveLinksCard/ActiveLinksCard'
+import { RecentConnections } from '../../components/RecentConnections/RecentConnections'
 import { EmptyState } from '../../components/EmptyState'
 import { LinkRow } from '../../components/LinkRow'
 import { SectionHeader } from '../../components/SectionHeader'
 import { useProfileStore } from '../../store/profileStore'
 import { useLinksStore } from '../../store/linksStore'
 import { useAnalyticsStore } from '../../store/analyticsStore'
+import { useWalletsStore } from '../../store/walletsStore'
+import { discoverySeed } from '../../services/discoverySeed'
 import { LinkCategory, Link } from '../../types'
 import * as S from './index.styles'
 
@@ -20,12 +24,47 @@ export default function Home() {
   const links = useLinksStore((s) => s.links)
   const incrementClicks = useLinksStore((s) => s.incrementClicks)
   const recordLinkClick = useAnalyticsStore((s) => s.recordLinkClick)
+  const wallets = useWalletsStore((s) => s.wallets)
+  const ensureSeeded = useWalletsStore((s) => s.ensureSeeded)
+  const syncPrimary = useWalletsStore((s) => s.syncPrimary)
+  const setActive = useWalletsStore((s) => s.setActive)
+  const setDirectMode = useWalletsStore((s) => s.setDirectMode)
+  const addWallet = useWalletsStore((s) => s.addWallet)
+
+  const activeLinks = links.filter((l) => l.active).sort((a, b) => a.order - b.order)
+  const platforms = Array.from(new Set(activeLinks.map((l) => l.platform)))
+
+  // Seed the primary wallet from the profile once, then keep it in sync.
+  useEffect(() => {
+    if (!profile) return
+    if (wallets.length === 0) {
+      ensureSeeded({
+        type: 'business',
+        label: 'Business',
+        sublabel: 'profile',
+        name: profile.name,
+        bio: profile.bio,
+        avatar: profile.avatar,
+        connectedCount: 36,
+        directMode: true,
+        activeLinkCount: activeLinks.length,
+        linkPlatforms: platforms,
+      })
+    } else {
+      syncPrimary({
+        name: profile.name,
+        bio: profile.bio,
+        avatar: profile.avatar,
+        activeLinkCount: activeLinks.length,
+        linkPlatforms: platforms,
+      })
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [profile, links])
 
   if (!profile) return null
 
-  const activeLinks = links.filter((l) => l.active).sort((a, b) => a.order - b.order)
   const pinned = profile.pinnedLinkId ? activeLinks.find((l) => l.id === profile.pinnedLinkId) : undefined
-
   const openLink = (id: string, url: string) => {
     incrementClicks(id)
     recordLinkClick(id)
@@ -36,47 +75,78 @@ export default function Home() {
   const CATEGORY_TITLE: Record<LinkCategory, string> = {
     social: 'Social', portfolio: 'Portfolio', contact: 'Contact', custom: 'Custom',
   }
-  // Exclude the pinned link from the category sections — it is already shown
-  // in the Pinned card above, so it should not appear twice.
   const grouped = CATEGORY_ORDER.map((cat) => ({
     cat,
     items: activeLinks.filter((l) => l.category === cat && l.id !== profile.pinnedLinkId),
   })).filter((g) => g.items.length > 0)
 
+  const connections = discoverySeed.map((w) => ({
+    username: w.profile.username,
+    name: w.profile.name,
+    location: 'Los Angeles, CA',
+    avatar: w.profile.avatar,
+  }))
+
   return (
     <S.Screen>
       <S.Safe>
         <S.Scroll>
-          {/* header */}
           <S.Header>
             <Pressable testID="preview-button" onPress={() => router.push(`/u/${profile.username}` as any)} hitSlop={8}>
               <Ionicons name="eye-outline" size={20} color={theme.colors.text} />
             </Pressable>
-            <S.HeaderTitle>My Wallet</S.HeaderTitle>
+            <S.HeaderTitle>Home</S.HeaderTitle>
             <Pressable testID="share-button" onPress={() => router.push('/share' as any)} hitSlop={8}>
               <Ionicons name="paper-plane-outline" size={20} color={theme.colors.text} />
             </Pressable>
           </S.Header>
 
-          {/* profile card */}
-          <S.ProfileWrap>
-            <ProfileCard profile={profile} onPress={() => router.push('/profile/edit' as any)} />
-          </S.ProfileWrap>
+          <S.CarouselWrap>
+            <WalletCarousel
+              wallets={wallets}
+              onActiveIndexChange={(i) => {
+                if (i < wallets.length) setActive(wallets[i].id)
+              }}
+              onToggleDirect={(id, v) => setDirectMode(id, v)}
+              onAddWallet={() =>
+                addWallet({
+                  name: profile.name,
+                  type: 'personal',
+                  label: 'Personal',
+                  sublabel: 'profile',
+                  bio: profile.bio,
+                  avatar: profile.avatar,
+                })
+              }
+            />
+          </S.CarouselWrap>
 
-          {/* add new */}
           <S.AddCard>
-            <S.AddRow onPress={() => router.push('/link/add' as any)}>
+            <S.AddRow>
               <S.AddCol>
-                <S.AddTitle>Add new link</S.AddTitle>
-                <S.AddSub>Social, portfolio, contact</S.AddSub>
+                <S.AddTitle>Add New</S.AddTitle>
+                <S.AddSub>Add new link as a business or personal branding</S.AddSub>
               </S.AddCol>
-              <S.AddCircle>
-                <Ionicons name="add" size={20} color={theme.colors.text} />
+              <S.AddCircle
+                testID="add-link-button"
+                onPress={() => router.push('/link/add' as any)}
+                accessibilityRole="button"
+                accessibilityLabel="Add new link"
+              >
+                <Ionicons name="add" size={22} color={theme.colors.text} />
               </S.AddCircle>
             </S.AddRow>
           </S.AddCard>
 
-          {/* pinned */}
+          <S.BottomRow>
+            <ActiveLinksCard
+              count={activeLinks.length}
+              platforms={platforms}
+              onUpgrade={() => router.push('/(tabs)/settings' as any)}
+            />
+            <RecentConnections connections={connections} onPress={(u) => router.push(`/u/${u}` as any)} />
+          </S.BottomRow>
+
           {pinned ? (
             <S.PinnedCard>
               <S.PinnedLabel>Pinned</S.PinnedLabel>
@@ -88,7 +158,6 @@ export default function Home() {
             </S.PinnedCard>
           ) : null}
 
-          {/* links */}
           {activeLinks.length === 0 ? (
             <S.LinksCard>
               <EmptyState
@@ -126,11 +195,6 @@ export default function Home() {
               ))}
             </S.LinksCard>
           )}
-
-          <S.UpgradeButton onPress={() => {}}>
-            <Ionicons name="diamond-outline" size={16} color={theme.colors.onAccent} />
-            <S.UpgradeText>Upgrade now</S.UpgradeText>
-          </S.UpgradeButton>
         </S.Scroll>
       </S.Safe>
     </S.Screen>

@@ -13,6 +13,7 @@ import Home from './index'
 import { useProfileStore } from '../../store/profileStore'
 import { useLinksStore } from '../../store/linksStore'
 import { useAnalyticsStore } from '../../store/analyticsStore'
+import { useWalletsStore } from '../../store/walletsStore'
 import { Profile } from '../../types'
 
 const sample: Profile = {
@@ -27,22 +28,23 @@ describe('My Wallet home', () => {
     useProfileStore.setState({ profile: sample })
     useLinksStore.setState({ links: [], sections: [] })
     useAnalyticsStore.setState({ profileViews: 0, lastViewedAt: null, linkClicks: {} })
+    useWalletsStore.setState({ wallets: [], activeId: null })
   })
 
-  it('renders the profile name, username and status', () => {
+  it('renders the wallet card seeded from the profile', () => {
     const { getByText } = render(<Home />)
     expect(getByText('Robert Fox')).toBeTruthy()
-    expect(getByText('@robertfox')).toBeTruthy()
-    expect(getByText('Open to work')).toBeTruthy()
+    expect(getByText('Business')).toBeTruthy()
+    expect(getByText('36+')).toBeTruthy()
   })
 
-  it('routes to add-link when Add new is pressed', () => {
-    const { getByText } = render(<Home />)
-    fireEvent.press(getByText('Add new link'))
+  it('routes to add-link when the + button is pressed', () => {
+    const { getByTestId } = render(<Home />)
+    fireEvent.press(getByTestId('add-link-button'))
     expect(mockPush).toHaveBeenCalledWith('/link/add')
   })
 
-  it('opens a link and increments its click counter when tapped', () => {
+  it('opens a link and increments its click counters when tapped', () => {
     useLinksStore.getState().addLink({
       category: 'social', platform: 'instagram', label: 'Instagram',
       url: 'https://instagram.com/robertfox', icon: 'instagram', section: null,
@@ -52,7 +54,6 @@ describe('My Wallet home', () => {
     fireEvent.press(getByText('Instagram'))
     expect(mockOpenURL).toHaveBeenCalledWith('https://instagram.com/robertfox')
     expect(useLinksStore.getState().links[0].clicks).toBe(1)
-    // analytics must also record the tap (drives the Analytics screen)
     expect(useAnalyticsStore.getState().linkClicks[id]).toBe(1)
   })
 
@@ -96,5 +97,11 @@ describe('My Wallet home', () => {
     const { getByTestId } = render(<Home />)
     fireEvent.press(getByTestId('preview-button'))
     expect(mockPush).toHaveBeenCalledWith('/u/robertfox')
+  })
+
+  it('shows recent connections from the discovery seed', () => {
+    const { getByText } = render(<Home />)
+    expect(getByText('Recent connected')).toBeTruthy()
+    expect(getByText('Bessie Cooper')).toBeTruthy()
   })
 })

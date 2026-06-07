@@ -10,54 +10,65 @@ export const Screen = styled(View)`
 export const Safe = styled(SafeAreaView)`
   flex: 1;
 `
-export const Scroll = styled(ScrollView).attrs({ contentContainerStyle: { padding: 16, paddingBottom: 100 } })``
+export const Scroll = styled(ScrollView).attrs({ contentContainerStyle: { paddingBottom: 40 } })``
 
 export const Header = styled(View)`
   flex-direction: row;
   align-items: center;
   justify-content: space-between;
-  margin-bottom: 14px;
+  padding: 0 16px;
+  margin-bottom: 12px;
 `
 export const HeaderTitle = styled(Text)`
-  font-family: Poppins_700Bold;
-  font-size: 16px;
+  font-family: Poppins_600SemiBold;
+  font-size: 17px;
   color: ${({ theme }) => theme.colors.text};
 `
 
-export const ProfileWrap = styled(View)`
-  margin-bottom: 14px;
+export const CarouselWrap = styled(View)`
+  margin-bottom: 16px;
 `
 
 export const AddCard = styled(Card)`
-  margin-bottom: 14px;
+  margin: 0 16px 14px 16px;
 `
-export const AddRow = styled(Pressable)`
+export const AddRow = styled(View)`
   flex-direction: row;
   align-items: center;
   justify-content: space-between;
 `
-export const AddCol = styled(View)``
+export const AddCol = styled(View)`
+  flex: 1;
+  padding-right: 12px;
+`
 export const AddTitle = styled(Text)`
-  font-family: Poppins_600SemiBold;
-  font-size: 14px;
+  font-family: Poppins_700Bold;
+  font-size: 16px;
   color: ${({ theme }) => theme.colors.text};
 `
 export const AddSub = styled(Text)`
   font-family: Poppins_400Regular;
-  font-size: 11px;
+  font-size: 12px;
   color: ${({ theme }) => theme.colors.textSecondary};
+  margin-top: 2px;
 `
-export const AddCircle = styled(View)`
-  width: 36px;
-  height: 36px;
-  border-radius: 18px;
+export const AddCircle = styled(Pressable)`
+  width: 40px;
+  height: 40px;
+  border-radius: 20px;
   background-color: ${({ theme }) => theme.colors.border};
   align-items: center;
   justify-content: center;
 `
 
+export const BottomRow = styled(View)`
+  flex-direction: row;
+  gap: 12px;
+  margin: 0 16px 14px 16px;
+`
+
 export const PinnedCard = styled(Card)`
-  margin-bottom: 14px;
+  margin: 0 16px 14px 16px;
   border-width: 1px;
   border-color: ${({ theme }) => theme.colors.accent};
 `
@@ -67,9 +78,8 @@ export const PinnedLabel = styled(Text)`
   color: ${({ theme }) => theme.colors.textSecondary};
   margin-bottom: 6px;
 `
-
 export const LinksCard = styled(Card)`
-  margin-bottom: 14px;
+  margin: 0 16px 14px 16px;
 `
 export const LinksHeader = styled(View)`
   flex-direction: row;
@@ -85,20 +95,4 @@ export const ReorderText = styled(Text)`
   font-family: Poppins_600SemiBold;
   font-size: 12px;
   color: ${({ theme }) => theme.colors.textSecondary};
-`
-
-export const UpgradeButton = styled(Pressable)`
-  background-color: ${({ theme }) => theme.colors.accent};
-  border-radius: 30px;
-  padding: 16px 24px;
-  flex-direction: row;
-  align-items: center;
-  justify-content: center;
-  margin-top: 4px;
-`
-export const UpgradeText = styled(Text)`
-  color: ${({ theme }) => theme.colors.onAccent};
-  font-family: Poppins_600SemiBold;
-  font-size: 15px;
-  margin-left: 8px;
 `
