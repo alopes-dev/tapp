@@ -1,11 +1,9 @@
 import React from 'react'
-import { View, Text, ScrollView, Pressable, Linking } from 'react-native'
-import { SafeAreaView } from 'react-native-safe-area-context'
+import { Pressable, Linking } from 'react-native'
 import { useRouter } from 'expo-router'
-import { useTheme } from '../../theme/ThemeProvider'
-import { Card } from '../../components/Card'
+import { Ionicons } from '@expo/vector-icons'
+import { useTheme } from 'styled-components/native'
 import { ProfileCard } from '../../components/ProfileCard'
-import { PillButton } from '../../components/PillButton'
 import { EmptyState } from '../../components/EmptyState'
 import { LinkRow } from '../../components/LinkRow'
 import { SectionHeader } from '../../components/SectionHeader'
@@ -13,9 +11,10 @@ import { useProfileStore } from '../../store/profileStore'
 import { useLinksStore } from '../../store/linksStore'
 import { useAnalyticsStore } from '../../store/analyticsStore'
 import { LinkCategory, Link } from '../../types'
+import * as S from './index.styles'
 
 export default function Home() {
-  const t = useTheme()
+  const theme = useTheme()
   const router = useRouter()
   const profile = useProfileStore((s) => s.profile)
   const links = useLinksStore((s) => s.links)
@@ -45,106 +44,75 @@ export default function Home() {
   })).filter((g) => g.items.length > 0)
 
   return (
-    <View style={{ flex: 1, backgroundColor: t.background }}>
-      <SafeAreaView style={{ flex: 1 }}>
-        <ScrollView contentContainerStyle={{ padding: 16, paddingBottom: 100 }}>
+    <S.Screen>
+      <S.Safe>
+        <S.Scroll>
           {/* header */}
-          <View
-            style={{
-              flexDirection: 'row',
-              alignItems: 'center',
-              justifyContent: 'space-between',
-              marginBottom: 14,
-            }}
-          >
+          <S.Header>
             <Pressable testID="preview-button" onPress={() => router.push(`/u/${profile.username}` as any)} hitSlop={8}>
-              <Text style={{ fontSize: 18 }}>👁️</Text>
+              <Ionicons name="eye-outline" size={20} color={theme.colors.text} />
             </Pressable>
-            <Text style={{ fontFamily: 'Poppins_700Bold', fontSize: 16, color: t.textPrimary }}>My Wallet</Text>
+            <S.HeaderTitle>My Wallet</S.HeaderTitle>
             <Pressable testID="share-button" onPress={() => router.push('/share' as any)} hitSlop={8}>
-              <Text style={{ fontSize: 18 }}>➤</Text>
+              <Ionicons name="paper-plane-outline" size={20} color={theme.colors.text} />
             </Pressable>
-          </View>
+          </S.Header>
 
           {/* profile card */}
-          <View style={{ marginBottom: 14 }}>
+          <S.ProfileWrap>
             <ProfileCard profile={profile} onPress={() => router.push('/profile/edit' as any)} />
-          </View>
+          </S.ProfileWrap>
 
           {/* add new */}
-          <Card style={{ marginBottom: 14 }}>
-            <Pressable
-              onPress={() => router.push('/link/add')}
-              style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}
-            >
-              <View>
-                <Text style={{ fontFamily: 'Poppins_600SemiBold', fontSize: 14, color: t.textPrimary }}>
-                  Add new link
-                </Text>
-                <Text style={{ fontFamily: 'Poppins_400Regular', fontSize: 11, color: t.textSecondary }}>
-                  Social, portfolio, contact
-                </Text>
-              </View>
-              <View
-                style={{
-                  width: 36,
-                  height: 36,
-                  borderRadius: 18,
-                  backgroundColor: t.border,
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                }}
-              >
-                <Text style={{ fontSize: 20, color: t.textPrimary }}>+</Text>
-              </View>
-            </Pressable>
-          </Card>
+          <S.AddCard>
+            <S.AddRow onPress={() => router.push('/link/add')}>
+              <S.AddCol>
+                <S.AddTitle>Add new link</S.AddTitle>
+                <S.AddSub>Social, portfolio, contact</S.AddSub>
+              </S.AddCol>
+              <S.AddCircle>
+                <Ionicons name="add" size={20} color={theme.colors.text} />
+              </S.AddCircle>
+            </S.AddRow>
+          </S.AddCard>
 
           {/* pinned */}
           {pinned ? (
-            <Card style={{ marginBottom: 14, borderWidth: 1, borderColor: t.accent }}>
-              <Text
-                style={{ fontFamily: 'Poppins_600SemiBold', fontSize: 12, color: t.textSecondary, marginBottom: 6 }}
-              >
-                Pinned
-              </Text>
+            <S.PinnedCard>
+              <S.PinnedLabel>Pinned</S.PinnedLabel>
               <LinkRow
                 link={pinned}
                 onPress={() => openLink(pinned.id, pinned.url)}
                 onAction={() => router.push(`/link/${pinned.id}`)}
               />
-            </Card>
+            </S.PinnedCard>
           ) : null}
 
           {/* links */}
           {activeLinks.length === 0 ? (
-            <Card style={{ marginBottom: 14 }}>
+            <S.LinksCard>
               <EmptyState
-                icon="🔗"
+                icon="link"
                 title="No links yet"
                 subtitle="Add your first link to start sharing your profile."
                 ctaLabel="Add a link"
                 onCtaPress={() => router.push('/link/add')}
               />
-            </Card>
+            </S.LinksCard>
           ) : (
-            <Card style={{ marginBottom: 14 }}>
-              <View
-                style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}
-              >
-                <Text style={{ fontFamily: 'Poppins_600SemiBold', fontSize: 13, color: t.textPrimary }}>
+            <S.LinksCard>
+              <S.LinksHeader>
+                <S.LinksCount>
                   {activeLinks.length} active link{activeLinks.length > 1 ? 's' : ''}
-                </Text>
+                </S.LinksCount>
                 {activeLinks.length > 1 ? (
                   <Pressable onPress={() => router.push('/link/reorder')}>
-                    <Text style={{ fontFamily: 'Poppins_600SemiBold', fontSize: 12, color: t.textSecondary }}>
-                      Reorder
-                    </Text>
+                    <S.ReorderText>Reorder</S.ReorderText>
                   </Pressable>
                 ) : null}
-              </View>
+              </S.LinksHeader>
               {grouped.map((g) => (
-                <View key={g.cat}>
+                <React.Fragment key={g.cat}>
                   <SectionHeader title={CATEGORY_TITLE[g.cat].toUpperCase()} />
                   {g.items.map((link: Link) => (
                     <LinkRow
@@ -154,14 +122,17 @@ export default function Home() {
                       onAction={() => router.push(`/link/${link.id}`)}
                     />
                   ))}
-                </View>
+                </React.Fragment>
               ))}
-            </Card>
+            </S.LinksCard>
           )}
 
-          <PillButton label="💎  Upgrade now" variant="accent" onPress={() => {}} style={{ marginTop: 4 }} />
-        </ScrollView>
-      </SafeAreaView>
-    </View>
+          <S.UpgradeButton onPress={() => {}}>
+            <Ionicons name="diamond-outline" size={16} color={theme.colors.onAccent} />
+            <S.UpgradeText>Upgrade now</S.UpgradeText>
+          </S.UpgradeButton>
+        </S.Scroll>
+      </S.Safe>
+    </S.Screen>
   )
 }

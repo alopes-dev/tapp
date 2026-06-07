@@ -1,13 +1,11 @@
 import React from 'react'
-import { View, Text, ScrollView } from 'react-native'
-import { SafeAreaView } from 'react-native-safe-area-context'
-import { useTheme } from '../../theme/ThemeProvider'
 import { Card } from '../../components/Card'
 import { StatCard } from '../../components/StatCard'
 import { PlatformIcon } from '../../components/PlatformIcon'
 import { EmptyState } from '../../components/EmptyState'
 import { useAnalyticsStore } from '../../store/analyticsStore'
 import { useLinksStore } from '../../store/linksStore'
+import * as S from './analytics.styles'
 
 function formatDate(iso: string | null): string {
   if (!iso) return 'Never'
@@ -17,7 +15,6 @@ function formatDate(iso: string | null): string {
 }
 
 export default function Analytics() {
-  const t = useTheme()
   const profileViews = useAnalyticsStore((s) => s.profileViews)
   const lastViewedAt = useAnalyticsStore((s) => s.lastViewedAt)
   const linkClicks = useAnalyticsStore((s) => s.linkClicks)
@@ -33,75 +30,52 @@ export default function Analytics() {
   const breakdown = Object.entries(linkClicks).sort((a, b) => b[1] - a[1])
 
   return (
-    <View style={{ flex: 1, backgroundColor: t.background }}>
-      <SafeAreaView style={{ flex: 1 }}>
-        <ScrollView contentContainerStyle={{ padding: 16, paddingBottom: 100 }}>
-          <Text style={{ fontFamily: 'Poppins_700Bold', fontSize: 20, color: t.textPrimary, marginBottom: 14 }}>
-            Analytics
-          </Text>
+    <S.Screen>
+      <S.Safe>
+        <S.Scroll>
+          <S.Title>Analytics</S.Title>
 
           {!hasActivity ? (
             <Card>
               <EmptyState
-                icon="📊"
+                icon="bar-chart-outline"
                 title="No activity yet"
                 subtitle="Share your wallet — views and link taps will show up here."
               />
             </Card>
           ) : (
             <>
-              <View style={{ flexDirection: 'row', gap: 12, marginBottom: 12 }}>
+              <S.StatRow>
                 <StatCard label="Profile views" value={String(profileViews)} />
                 <StatCard label="Total taps" value={String(totalClicks)} />
-              </View>
+              </S.StatRow>
 
-              <Card style={{ marginBottom: 12 }}>
-                <Text style={{ fontFamily: 'Poppins_500Medium', fontSize: 12, color: t.textSecondary }}>
-                  Top link
-                </Text>
-                <Text style={{ fontFamily: 'Poppins_700Bold', fontSize: 16, color: t.textPrimary, marginTop: 2 }}>
-                  {topId ? labelFor(topId) : '—'}
-                </Text>
-              </Card>
+              <S.StatBlock>
+                <S.Caption>Top link</S.Caption>
+                <S.BigValue>{topId ? labelFor(topId) : '—'}</S.BigValue>
+              </S.StatBlock>
 
-              <Card style={{ marginBottom: 12 }}>
-                <Text style={{ fontFamily: 'Poppins_500Medium', fontSize: 12, color: t.textSecondary }}>
-                  Last viewed
-                </Text>
-                <Text style={{ fontFamily: 'Poppins_700Bold', fontSize: 16, color: t.textPrimary, marginTop: 2 }}>
-                  {formatDate(lastViewedAt)}
-                </Text>
-              </Card>
+              <S.StatBlock>
+                <S.Caption>Last viewed</S.Caption>
+                <S.BigValue>{formatDate(lastViewedAt)}</S.BigValue>
+              </S.StatBlock>
 
               {breakdown.length > 0 ? (
                 <Card>
-                  <Text
-                    style={{ fontFamily: 'Poppins_600SemiBold', fontSize: 13, color: t.textPrimary, marginBottom: 10 }}
-                  >
-                    Clicks by link
-                  </Text>
+                  <S.SectionTitle>Clicks by link</S.SectionTitle>
                   {breakdown.map(([id, count]) => (
-                    <View
-                      key={id}
-                      style={{ flexDirection: 'row', alignItems: 'center', paddingVertical: 8 }}
-                    >
+                    <S.BreakdownRow key={id}>
                       <PlatformIcon platform={platformFor(id)} size={32} />
-                      <Text
-                        style={{ flex: 1, fontFamily: 'Poppins_500Medium', fontSize: 14, color: t.textPrimary, marginLeft: 12 }}
-                      >
-                        {labelFor(id)}
-                      </Text>
-                      <Text style={{ fontFamily: 'Poppins_700Bold', fontSize: 14, color: t.textPrimary }}>
-                        {count}
-                      </Text>
-                    </View>
+                      <S.BreakdownLabel>{labelFor(id)}</S.BreakdownLabel>
+                      <S.BreakdownCount>{count}</S.BreakdownCount>
+                    </S.BreakdownRow>
                   ))}
                 </Card>
               ) : null}
             </>
           )}
-        </ScrollView>
-      </SafeAreaView>
-    </View>
+        </S.Scroll>
+      </S.Safe>
+    </S.Screen>
   )
 }
