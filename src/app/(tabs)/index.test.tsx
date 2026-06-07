@@ -86,4 +86,10 @@ describe('My Wallet home', () => {
     fireEvent.press(getByTestId(`link-action-${id}`))
     expect(mockPush).toHaveBeenCalledWith(`/link/${id}`)
   })
+
+  it('previews the public profile from the header eye', () => {
+    const { getByTestId } = render(<Home />)
+    fireEvent.press(getByTestId('preview-button'))
+    expect(mockPush).toHaveBeenCalledWith('/u/robertfox')
+  })
 })

@@ -52,9 +52,13 @@ export default function Home() {
               marginBottom: 14,
             }}
           >
-            <Text style={{ fontSize: 18 }}>👁️</Text>
+            <Pressable testID="preview-button" onPress={() => router.push(`/u/${profile.username}` as any)} hitSlop={8}>
+              <Text style={{ fontSize: 18 }}>👁️</Text>
+            </Pressable>
             <Text style={{ fontFamily: 'Poppins_700Bold', fontSize: 16, color: t.textPrimary }}>My Wallet</Text>
-            <Text style={{ fontSize: 18 }}>➤</Text>
+            <Pressable testID="share-button" onPress={() => router.push('/share' as any)} hitSlop={8}>
+              <Text style={{ fontSize: 18 }}>➤</Text>
+            </Pressable>
           </View>
 
           {/* profile card */}
