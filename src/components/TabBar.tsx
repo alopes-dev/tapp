@@ -46,17 +46,10 @@ export function TabBar({ state, navigation }: BottomTabBarProps) {
       style={{
         flexDirection: 'row',
         alignItems: 'center',
-        backgroundColor: t.surface,
-        marginHorizontal: 16,
-        marginBottom: 24,
-        borderRadius: 28,
-        height: 60,
-        paddingHorizontal: 8,
-        shadowColor: '#000',
-        shadowOpacity: 0.08,
-        shadowRadius: 12,
-        shadowOffset: { width: 0, height: 6 },
-        elevation: 4,
+        backgroundColor: t.background,
+        paddingHorizontal: 16,
+        paddingTop: 10,
+        paddingBottom: 28,
       }}
     >
       {left.map(renderTab)}
