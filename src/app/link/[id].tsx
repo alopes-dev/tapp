@@ -1,18 +1,17 @@
 import React, { useState } from 'react'
-import { View, Text, ScrollView, Pressable } from 'react-native'
-import { SafeAreaView } from 'react-native-safe-area-context'
 import { useRouter, useLocalSearchParams } from 'expo-router'
-import { useTheme } from '../../theme/ThemeProvider'
-import { Card } from '../../components/Card'
+import { Ionicons } from '@expo/vector-icons'
+import { useTheme } from 'styled-components/native'
 import { TextField } from '../../components/TextField'
 import { PillButton } from '../../components/PillButton'
 import { PlatformIcon } from '../../components/PlatformIcon'
 import { useLinksStore } from '../../store/linksStore'
 import { useProfileStore } from '../../store/profileStore'
 import { validateUrl } from '../../services/validation'
+import * as S from './[id].styles'
 
 export default function EditLink() {
-  const t = useTheme()
+  const theme = useTheme()
   const router = useRouter()
   const { id } = useLocalSearchParams<{ id: string }>()
   const link = useLinksStore((s) => s.links.find((l) => l.id === id))
@@ -27,9 +26,9 @@ export default function EditLink() {
 
   if (!link) {
     return (
-      <View style={{ flex: 1, backgroundColor: t.background, alignItems: 'center', justifyContent: 'center' }}>
-        <Text style={{ fontFamily: 'Poppins_500Medium', color: t.textSecondary }}>Link not found</Text>
-      </View>
+      <S.NotFound>
+        <S.NotFoundText>Link not found</S.NotFoundText>
+      </S.NotFound>
     )
   }
 
@@ -58,25 +57,21 @@ export default function EditLink() {
   }
 
   return (
-    <View style={{ flex: 1, backgroundColor: t.background }}>
-      <SafeAreaView style={{ flex: 1 }}>
-        <ScrollView contentContainerStyle={{ padding: 16 }}>
-          <View style={{ flexDirection: 'row', alignItems: 'center', marginBottom: 14 }}>
-            <Pressable onPress={() => router.back()} style={{ marginRight: 10 }}>
-              <Text style={{ fontSize: 22, color: t.textPrimary }}>‹</Text>
-            </Pressable>
-            <Text style={{ fontFamily: 'Poppins_700Bold', fontSize: 16, color: t.textPrimary }}>Edit link</Text>
-          </View>
+    <S.Screen>
+      <S.Safe>
+        <S.Scroll>
+          <S.HeaderRow>
+            <S.BackButton onPress={() => router.back()}>
+              <Ionicons name="chevron-back" size={22} color={theme.colors.text} />
+            </S.BackButton>
+            <S.HeaderTitle>Edit link</S.HeaderTitle>
+          </S.HeaderRow>
 
-          <Card style={{ marginBottom: 14 }}>
-            <View style={{ flexDirection: 'row', alignItems: 'center', marginBottom: 14 }}>
+          <S.FormCard>
+            <S.LinkHeader>
               <PlatformIcon platform={link.platform} size={40} />
-              <Text
-                style={{ fontFamily: 'Poppins_600SemiBold', fontSize: 14, color: t.textPrimary, marginLeft: 10 }}
-              >
-                {link.label}
-              </Text>
-            </View>
+              <S.LinkName>{link.label}</S.LinkName>
+            </S.LinkHeader>
             <TextField label="Label" value={label} onChangeText={setLabel} />
             <TextField
               label="URL"
@@ -89,23 +84,20 @@ export default function EditLink() {
               error={error}
             />
             <PillButton label="Save" onPress={onSave} disabled={!label.trim()} />
-          </Card>
+          </S.FormCard>
 
-          <Card style={{ marginBottom: 14 }}>
-            <Pressable
-              onPress={onTogglePin}
-              style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}
-            >
-              <Text style={{ fontFamily: 'Poppins_600SemiBold', fontSize: 14, color: t.textPrimary }}>
-                {isPinned ? 'Unpin from top' : 'Pin to top'}
-              </Text>
-              <Text style={{ fontSize: 18 }}>{isPinned ? '📌' : '📍'}</Text>
-            </Pressable>
-          </Card>
+          <S.PinCard>
+            <S.PinRow onPress={onTogglePin}>
+              <S.PinLabel>{isPinned ? 'Unpin from top' : 'Pin to top'}</S.PinLabel>
+              <Ionicons name={isPinned ? 'pin' : 'pin-outline'} size={18} color={theme.colors.text} />
+            </S.PinRow>
+          </S.PinCard>
 
-          <PillButton label="Delete link" onPress={onDelete} style={{ backgroundColor: t.danger }} />
-        </ScrollView>
-      </SafeAreaView>
-    </View>
+          <S.DeleteButton onPress={onDelete} accessibilityRole="button">
+            <S.DeleteText>Delete link</S.DeleteText>
+          </S.DeleteButton>
+        </S.Scroll>
+      </S.Safe>
+    </S.Screen>
   )
 }

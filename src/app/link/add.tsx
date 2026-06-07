@@ -1,9 +1,7 @@
 import React, { useMemo, useState } from 'react'
-import { View, Text, ScrollView, Pressable } from 'react-native'
-import { SafeAreaView } from 'react-native-safe-area-context'
 import { useRouter } from 'expo-router'
-import { useTheme } from '../../theme/ThemeProvider'
-import { Card } from '../../components/Card'
+import { Ionicons } from '@expo/vector-icons'
+import { useTheme } from 'styled-components/native'
 import { PlatformIcon } from '../../components/PlatformIcon'
 import { TextField } from '../../components/TextField'
 import { PillButton } from '../../components/PillButton'
@@ -11,6 +9,7 @@ import { platforms, getPlatform, buildPlatformUrl } from '../../theme/platforms'
 import { useLinksStore } from '../../store/linksStore'
 import { validateUrl } from '../../services/validation'
 import { LinkCategory } from '../../types'
+import * as S from './add.styles'
 
 const POPULAR = ['instagram', 'twitter', 'linkedin', 'github']
 const CATEGORY_ORDER: LinkCategory[] = ['social', 'portfolio', 'contact']
@@ -22,7 +21,7 @@ const CATEGORY_TITLE: Record<LinkCategory, string> = {
 }
 
 export default function AddLink() {
-  const t = useTheme()
+  const theme = useTheme()
   const router = useRouter()
   const addLink = useLinksStore((s) => s.addLink)
 
@@ -69,19 +68,17 @@ export default function AddLink() {
   }
 
   return (
-    <View style={{ flex: 1, backgroundColor: t.background }}>
-      <SafeAreaView style={{ flex: 1 }}>
-        <ScrollView contentContainerStyle={{ padding: 16, paddingBottom: 40 }}>
-          <View style={{ flexDirection: 'row', alignItems: 'center', marginBottom: 14 }}>
-            <Pressable onPress={() => router.back()} style={{ marginRight: 10 }}>
-              <Text style={{ fontSize: 22, color: t.textPrimary }}>‹</Text>
-            </Pressable>
-            <Text style={{ fontFamily: 'Poppins_700Bold', fontSize: 16, color: t.textPrimary }}>
-              Add new social link
-            </Text>
-          </View>
+    <S.Screen>
+      <S.Safe>
+        <S.Scroll>
+          <S.HeaderRow>
+            <S.BackButton onPress={() => router.back()}>
+              <Ionicons name="chevron-back" size={22} color={theme.colors.text} />
+            </S.BackButton>
+            <S.HeaderTitle>Add new social link</S.HeaderTitle>
+          </S.HeaderRow>
 
-          <Card style={{ marginBottom: 14 }}>
+          <S.SectionCard>
             <TextField
               label="Search"
               placeholder="Search links"
@@ -89,50 +86,28 @@ export default function AddLink() {
               autoCapitalize="none"
               onChangeText={setQuery}
             />
-          </Card>
+          </S.SectionCard>
 
           {/* most popular */}
-          <Card style={{ marginBottom: 14 }}>
-            <Text
-              style={{ fontFamily: 'Poppins_600SemiBold', fontSize: 13, color: t.textPrimary, marginBottom: 10 }}
-            >
-              Most Popular
-            </Text>
-            <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
+          <S.SectionCard>
+            <S.SectionTitle>Most Popular</S.SectionTitle>
+            <S.PopularRow>
               {POPULAR.map((key) => (
-                <Pressable key={key} onPress={() => setSelected(key)} style={{ alignItems: 'center' }}>
+                <S.PopularItem key={key} onPress={() => setSelected(key)}>
                   <PlatformIcon platform={key} size={48} />
-                  <Text
-                    style={{
-                      fontFamily: 'Poppins_500Medium',
-                      fontSize: 10,
-                      color: t.textSecondary,
-                      marginTop: 4,
-                    }}
-                  >
-                    {getPlatform(key).label}
-                  </Text>
-                </Pressable>
+                  <S.PopularLabel>{getPlatform(key).label}</S.PopularLabel>
+                </S.PopularItem>
               ))}
-            </View>
-          </Card>
+            </S.PopularRow>
+          </S.SectionCard>
 
           {/* selected platform input */}
           {selected ? (
-            <Card style={{ marginBottom: 14 }}>
-              <View style={{ flexDirection: 'row', alignItems: 'center', marginBottom: 12 }}>
+            <S.SectionCard>
+              <S.SelectedHeader>
                 <PlatformIcon platform={selected} size={40} />
-                <Text
-                  style={{
-                    fontFamily: 'Poppins_600SemiBold',
-                    fontSize: 14,
-                    color: t.textPrimary,
-                    marginLeft: 10,
-                  }}
-                >
-                  {getPlatform(selected).label}
-                </Text>
-              </View>
+                <S.SelectedName>{getPlatform(selected).label}</S.SelectedName>
+              </S.SelectedHeader>
               <TextField
                 label="Handle or URL"
                 placeholder="your handle or URL"
@@ -145,47 +120,25 @@ export default function AddLink() {
                 error={error}
               />
               <PillButton label="Add link" onPress={onAdd} />
-            </Card>
+            </S.SectionCard>
           ) : null}
 
           {/* category browse */}
           {CATEGORY_ORDER.map((cat) =>
             byCategory[cat] && byCategory[cat].length > 0 ? (
-              <Card key={cat} style={{ marginBottom: 14 }}>
-                <Text
-                  style={{
-                    fontFamily: 'Poppins_600SemiBold',
-                    fontSize: 13,
-                    color: t.textPrimary,
-                    marginBottom: 10,
-                  }}
-                >
-                  {CATEGORY_TITLE[cat]}
-                </Text>
+              <S.SectionCard key={cat}>
+                <S.SectionTitle>{CATEGORY_TITLE[cat]}</S.SectionTitle>
                 {byCategory[cat].map((key) => (
-                  <Pressable
-                    key={key}
-                    onPress={() => setSelected(key)}
-                    style={{ flexDirection: 'row', alignItems: 'center', paddingVertical: 8 }}
-                  >
+                  <S.BrowseRow key={key} onPress={() => setSelected(key)}>
                     <PlatformIcon platform={key} size={34} />
-                    <Text
-                      style={{
-                        fontFamily: 'Poppins_500Medium',
-                        fontSize: 14,
-                        color: t.textPrimary,
-                        marginLeft: 12,
-                      }}
-                    >
-                      {getPlatform(key).label}
-                    </Text>
-                  </Pressable>
+                    <S.BrowseLabel>{getPlatform(key).label}</S.BrowseLabel>
+                  </S.BrowseRow>
                 ))}
-              </Card>
+              </S.SectionCard>
             ) : null
           )}
-        </ScrollView>
-      </SafeAreaView>
-    </View>
+        </S.Scroll>
+      </S.Safe>
+    </S.Screen>
   )
 }
