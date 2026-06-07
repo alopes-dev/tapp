@@ -1,8 +1,5 @@
 import React, { useState } from 'react'
-import { ScrollView, View, Text } from 'react-native'
-import { SafeAreaView } from 'react-native-safe-area-context'
 import { useRouter } from 'expo-router'
-import { useTheme } from '../../theme/ThemeProvider'
 import { TextField } from '../../components/TextField'
 import { TagChip } from '../../components/TagChip'
 import { PillButton } from '../../components/PillButton'
@@ -12,6 +9,7 @@ import { discoverySeed } from '../../services/discoverySeed'
 import { DEFAULT_ACCENT } from '../../theme/tokens'
 import { newId } from '../../lib/id'
 import { ProfileStatus } from '../../types'
+import * as S from './setup.styles'
 
 const SUGGESTED_TAGS = ['design', 'dev', 'marketing', 'product', 'photography', 'writing']
 const STATUSES: { key: ProfileStatus; label: string }[] = [
@@ -22,7 +20,6 @@ const STATUSES: { key: ProfileStatus; label: string }[] = [
 const takenUsernames = discoverySeed.map((w) => w.profile.username)
 
 export default function Setup() {
-  const t = useTheme()
   const router = useRouter()
   const setProfile = useProfileStore((s) => s.setProfile)
 
@@ -62,19 +59,11 @@ export default function Setup() {
   }
 
   return (
-    <View style={{ flex: 1, backgroundColor: t.background }}>
-      <SafeAreaView style={{ flex: 1 }}>
-        <ScrollView contentContainerStyle={{ padding: 16 }}>
-          <Text
-            style={{ fontFamily: 'Poppins_800ExtraBold', fontSize: 24, color: t.textPrimary, marginBottom: 4 }}
-          >
-            Set up your wallet
-          </Text>
-          <Text
-            style={{ fontFamily: 'Poppins_400Regular', fontSize: 13, color: t.textSecondary, marginBottom: 20 }}
-          >
-            This is how people will see you.
-          </Text>
+    <S.Screen>
+      <S.Safe>
+        <S.Scroll>
+          <S.Title>Set up your wallet</S.Title>
+          <S.Subtitle>This is how people will see you.</S.Subtitle>
 
           <TextField label="Name" placeholder="Your name" value={name} onChangeText={setName} />
           <TextField
@@ -88,44 +77,25 @@ export default function Setup() {
             }}
             error={usernameError}
           />
-          <TextField
-            label="Bio"
-            placeholder="What do you do?"
-            value={bio}
-            onChangeText={setBio}
-            multiline
-          />
+          <TextField label="Bio" placeholder="What do you do?" value={bio} onChangeText={setBio} multiline />
 
-          <Text
-            style={{ fontFamily: 'Poppins_600SemiBold', fontSize: 13, color: t.textPrimary, marginBottom: 8 }}
-          >
-            Status
-          </Text>
-          <View style={{ flexDirection: 'row', flexWrap: 'wrap', marginBottom: 16 }}>
+          <S.FieldLabel>Status</S.FieldLabel>
+          <S.ChipRow>
             {STATUSES.map((s) => (
-              <TagChip
-                key={s.key}
-                label={s.label}
-                selected={status === s.key}
-                onPress={() => setStatus(s.key)}
-              />
+              <TagChip key={s.key} label={s.label} selected={status === s.key} onPress={() => setStatus(s.key)} />
             ))}
-          </View>
+          </S.ChipRow>
 
-          <Text
-            style={{ fontFamily: 'Poppins_600SemiBold', fontSize: 13, color: t.textPrimary, marginBottom: 8 }}
-          >
-            Skills
-          </Text>
-          <View style={{ flexDirection: 'row', flexWrap: 'wrap', marginBottom: 24 }}>
+          <S.FieldLabel>Skills</S.FieldLabel>
+          <S.ChipRowLast>
             {SUGGESTED_TAGS.map((tag) => (
               <TagChip key={tag} label={tag} selected={tags.includes(tag)} onPress={toggleTag} />
             ))}
-          </View>
+          </S.ChipRowLast>
 
           <PillButton label="Create my wallet" onPress={onCreate} disabled={!name.trim()} />
-        </ScrollView>
-      </SafeAreaView>
-    </View>
+        </S.Scroll>
+      </S.Safe>
+    </S.Screen>
   )
 }

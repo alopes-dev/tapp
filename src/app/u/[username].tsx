@@ -1,8 +1,6 @@
 import React, { useEffect } from 'react'
-import { View, Text, ScrollView, Pressable, Linking } from 'react-native'
-import { SafeAreaView } from 'react-native-safe-area-context'
+import { Linking } from 'react-native'
 import { useRouter, useLocalSearchParams } from 'expo-router'
-import { useTheme } from '../../theme/ThemeProvider'
 import { ProfileCard } from '../../components/ProfileCard'
 import { LinkRow } from '../../components/LinkRow'
 import { PillButton } from '../../components/PillButton'
@@ -12,9 +10,9 @@ import { useLinksStore } from '../../store/linksStore'
 import { useAnalyticsStore } from '../../store/analyticsStore'
 import { discoverySeed } from '../../services/discoverySeed'
 import { Link } from '../../types'
+import * as S from './[username].styles'
 
 export default function PublicProfile() {
-  const t = useTheme()
   const router = useRouter()
   const { username } = useLocalSearchParams<{ username: string }>()
   const localProfile = useProfileStore((s) => s.profile)
@@ -36,11 +34,11 @@ export default function PublicProfile() {
 
   if (!profile) {
     return (
-      <View style={{ flex: 1, backgroundColor: t.background }}>
-        <SafeAreaView style={{ flex: 1, justifyContent: 'center' }}>
-          <EmptyState icon="🔍" title="Wallet not found" subtitle={`No wallet for @${username}`} />
-        </SafeAreaView>
-      </View>
+      <S.Screen>
+        <S.SafeCentered>
+          <EmptyState icon="search" title="Wallet not found" subtitle={`No wallet for @${username}`} />
+        </S.SafeCentered>
+      </S.Screen>
     )
   }
 
@@ -53,34 +51,26 @@ export default function PublicProfile() {
   }
 
   return (
-    <View style={{ flex: 1, backgroundColor: t.background }}>
-      <SafeAreaView style={{ flex: 1 }}>
-        <ScrollView contentContainerStyle={{ padding: 16, paddingBottom: 40 }}>
-          <View style={{ marginBottom: 14 }}>
+    <S.Screen>
+      <S.Safe>
+        <S.Scroll>
+          <S.ProfileWrap>
             <ProfileCard profile={profile} />
-          </View>
+          </S.ProfileWrap>
 
           {links.length > 0 ? (
-            <View style={{ marginBottom: 20 }}>
+            <S.LinksWrap>
               {links.map((link) => (
-                <View
-                  key={link.id}
-                  style={{
-                    backgroundColor: t.surface,
-                    borderRadius: 16,
-                    paddingHorizontal: 12,
-                    marginBottom: 8,
-                  }}
-                >
+                <S.LinkItem key={link.id}>
                   <LinkRow link={link} onPress={() => onLinkPress(link)} />
-                </View>
+                </S.LinkItem>
               ))}
-            </View>
+            </S.LinksWrap>
           ) : null}
 
-          <PillButton label="Create my own Wallet" variant="accent" onPress={() => router.replace('/')} />
-        </ScrollView>
-      </SafeAreaView>
-    </View>
+          <PillButton label="Create my own Wallet" variant="accent" onPress={() => router.replace('/' as any)} />
+        </S.Scroll>
+      </S.Safe>
+    </S.Screen>
   )
 }

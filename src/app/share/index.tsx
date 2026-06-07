@@ -1,19 +1,19 @@
 import React, { useRef } from 'react'
-import { View, Text, ScrollView, Pressable, Share } from 'react-native'
-import { SafeAreaView } from 'react-native-safe-area-context'
+import { View, Share } from 'react-native'
 import { useRouter } from 'expo-router'
 import QRCode from 'react-native-qrcode-svg'
 import * as Clipboard from 'expo-clipboard'
 import * as Sharing from 'expo-sharing'
 import { captureRef } from 'react-native-view-shot'
-import { useTheme } from '../../theme/ThemeProvider'
-import { Card } from '../../components/Card'
+import { Ionicons } from '@expo/vector-icons'
+import { useTheme } from 'styled-components/native'
 import { PillButton } from '../../components/PillButton'
 import { useProfileStore } from '../../store/profileStore'
 import { buildProfileUrl } from '../../services/deeplink'
+import * as S from './index.styles'
 
 export default function ShareScreen() {
-  const t = useTheme()
+  const theme = useTheme()
   const router = useRouter()
   const profile = useProfileStore((s) => s.profile)
   const cardRef = useRef<View>(null)
@@ -41,52 +41,41 @@ export default function ShareScreen() {
   }
 
   return (
-    <View style={{ flex: 1, backgroundColor: t.background }}>
-      <SafeAreaView style={{ flex: 1 }}>
-        <ScrollView contentContainerStyle={{ padding: 16 }}>
-          <View style={{ flexDirection: 'row', alignItems: 'center', marginBottom: 14 }}>
-            <Pressable onPress={() => router.back()} style={{ marginRight: 10 }}>
-              <Text style={{ fontSize: 22, color: t.textPrimary }}>‹</Text>
-            </Pressable>
-            <Text style={{ fontFamily: 'Poppins_700Bold', fontSize: 16, color: t.textPrimary }}>Share wallet</Text>
-          </View>
+    <S.Screen>
+      <S.Safe>
+        <S.Scroll>
+          <S.HeaderRow>
+            <S.BackButton onPress={() => router.back()}>
+              <Ionicons name="chevron-back" size={22} color={theme.colors.text} />
+            </S.BackButton>
+            <S.HeaderTitle>Share wallet</S.HeaderTitle>
+          </S.HeaderRow>
 
           {/* capturable QR card */}
-          <View
-            ref={cardRef}
-            collapsable={false}
-            style={{ backgroundColor: t.surface, borderRadius: t.cardRadius, padding: 24, alignItems: 'center', marginBottom: 20 }}
-          >
-            <Text style={{ fontFamily: 'Poppins_700Bold', fontSize: 18, color: t.textPrimary, marginBottom: 4 }}>
-              {profile.name}
-            </Text>
-            <Text style={{ fontFamily: 'Poppins_400Regular', fontSize: 12, color: t.textSecondary, marginBottom: 16 }}>
-              @{profile.username}
-            </Text>
-            <View style={{ backgroundColor: '#FFFFFF', padding: 16, borderRadius: 16 }}>
+          <S.QrCard ref={cardRef} collapsable={false}>
+            <S.QrName>{profile.name}</S.QrName>
+            <S.QrUser>@{profile.username}</S.QrUser>
+            <S.QrBox>
               <QRCode value={link} size={200} backgroundColor="#FFFFFF" color="#1A1A1A" />
-            </View>
-            <Text style={{ fontFamily: 'Poppins_500Medium', fontSize: 12, color: t.textSecondary, marginTop: 16 }}>
-              {link}
-            </Text>
-          </View>
+            </S.QrBox>
+            <S.QrLink>{link}</S.QrLink>
+          </S.QrCard>
 
-          <PillButton label="Copy link" onPress={onCopy} style={{ marginBottom: 10 }} />
-          <PillButton label="Share link" variant="accent" onPress={onShare} style={{ marginBottom: 10 }} />
-          <PillButton label="Save as image" onPress={onSaveImage} style={{ marginBottom: 10 }} />
+          <PillButton label="Copy link" onPress={onCopy} style={S.ButtonGap} />
+          <PillButton label="Share link" variant="accent" onPress={onShare} style={S.ButtonGap} />
+          <PillButton label="Save as image" onPress={onSaveImage} style={S.ButtonGap} />
 
-          <Card style={{ opacity: 0.6 }}>
-            <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
-              <Text style={{ fontFamily: 'Poppins_600SemiBold', fontSize: 14, color: t.textPrimary }}>
-                📡  NFC bump
-              </Text>
-              <Text style={{ fontFamily: 'Poppins_500Medium', fontSize: 11, color: t.textSecondary }}>
-                Coming soon
-              </Text>
-            </View>
-          </Card>
-        </ScrollView>
-      </SafeAreaView>
-    </View>
+          <S.NfcCard>
+            <S.NfcRow>
+              <S.NfcLeft>
+                <Ionicons name="radio-outline" size={18} color={theme.colors.text} />
+                <S.NfcLabel>NFC bump</S.NfcLabel>
+              </S.NfcLeft>
+              <S.NfcSoon>Coming soon</S.NfcSoon>
+            </S.NfcRow>
+          </S.NfcCard>
+        </S.Scroll>
+      </S.Safe>
+    </S.Screen>
   )
 }

@@ -65,7 +65,7 @@ export default function Home() {
 
           {/* add new */}
           <S.AddCard>
-            <S.AddRow onPress={() => router.push('/link/add')}>
+            <S.AddRow onPress={() => router.push('/link/add' as any)}>
               <S.AddCol>
                 <S.AddTitle>Add new link</S.AddTitle>
                 <S.AddSub>Social, portfolio, contact</S.AddSub>
@@ -83,7 +83,7 @@ export default function Home() {
               <LinkRow
                 link={pinned}
                 onPress={() => openLink(pinned.id, pinned.url)}
-                onAction={() => router.push(`/link/${pinned.id}`)}
+                onAction={() => router.push(`/link/${pinned.id}` as any)}
               />
             </S.PinnedCard>
           ) : null}
@@ -96,7 +96,7 @@ export default function Home() {
                 title="No links yet"
                 subtitle="Add your first link to start sharing your profile."
                 ctaLabel="Add a link"
-                onCtaPress={() => router.push('/link/add')}
+                onCtaPress={() => router.push('/link/add' as any)}
               />
             </S.LinksCard>
           ) : (
@@ -106,7 +106,7 @@ export default function Home() {
                   {activeLinks.length} active link{activeLinks.length > 1 ? 's' : ''}
                 </S.LinksCount>
                 {activeLinks.length > 1 ? (
-                  <Pressable onPress={() => router.push('/link/reorder')}>
+                  <Pressable onPress={() => router.push('/link/reorder' as any)}>
                     <S.ReorderText>Reorder</S.ReorderText>
                   </Pressable>
                 ) : null}
@@ -119,7 +119,7 @@ export default function Home() {
                       key={link.id}
                       link={link}
                       onPress={() => openLink(link.id, link.url)}
-                      onAction={() => router.push(`/link/${link.id}`)}
+                      onAction={() => router.push(`/link/${link.id}` as any)}
                     />
                   ))}
                 </React.Fragment>

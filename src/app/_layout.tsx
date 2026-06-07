@@ -1,6 +1,5 @@
 import { useEffect, useState } from 'react'
 import { Stack } from 'expo-router'
-import { GestureHandlerRootView } from 'react-native-gesture-handler'
 import {
   useFonts,
   Poppins_400Regular,
@@ -11,10 +10,10 @@ import {
 } from '@expo-google-fonts/poppins'
 import { ThemeProvider as StyledThemeProvider } from 'styled-components/native'
 import { hydrateStores, subscribePersistence } from '../services/persistence'
-import { ThemeProvider } from '../theme/ThemeProvider'
 import { useProfileStore } from '../store/profileStore'
 import { getTokens } from '../theme/tokens'
 import { buildTheme } from '../theme'
+import * as S from './_layout.styles'
 
 export default function RootLayout() {
   const [hydrated, setHydrated] = useState(false)
@@ -38,13 +37,14 @@ export default function RootLayout() {
 
   if (!hydrated || !fontsLoaded) return null
 
+  // Drive the styled-components theme from the hydrated profile so the runtime
+  // theme picker (light/dark/glass/minimal) + accent override re-theme the app.
   const styledTheme = buildTheme(getTokens(profile?.theme ?? 'light', profile?.accentColor))
 
   return (
-    <GestureHandlerRootView style={{ flex: 1 }}>
-      <ThemeProvider theme={profile?.theme} accentColor={profile?.accentColor}>
-        <StyledThemeProvider theme={styledTheme}>
-          <Stack screenOptions={{ headerShown: false }}>
+    <S.Root>
+      <StyledThemeProvider theme={styledTheme}>
+        <Stack screenOptions={{ headerShown: false }}>
           <Stack.Screen name="index" />
           <Stack.Screen name="onboarding" />
           <Stack.Screen name="(tabs)" />
@@ -52,9 +52,8 @@ export default function RootLayout() {
           <Stack.Screen name="link/[id]" options={{ presentation: 'modal' }} />
           <Stack.Screen name="link/reorder" options={{ presentation: 'modal' }} />
           <Stack.Screen name="share" options={{ presentation: 'modal' }} />
-          </Stack>
-        </StyledThemeProvider>
-      </ThemeProvider>
-    </GestureHandlerRootView>
+        </Stack>
+      </StyledThemeProvider>
+    </S.Root>
   )
 }
