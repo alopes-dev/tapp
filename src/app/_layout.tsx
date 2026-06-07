@@ -9,9 +9,12 @@ import {
   Poppins_700Bold,
   Poppins_800ExtraBold,
 } from '@expo-google-fonts/poppins'
+import { ThemeProvider as StyledThemeProvider } from 'styled-components/native'
 import { hydrateStores, subscribePersistence } from '../services/persistence'
 import { ThemeProvider } from '../theme/ThemeProvider'
 import { useProfileStore } from '../store/profileStore'
+import { getTokens } from '../theme/tokens'
+import { buildTheme } from '../theme'
 
 export default function RootLayout() {
   const [hydrated, setHydrated] = useState(false)
@@ -35,10 +38,13 @@ export default function RootLayout() {
 
   if (!hydrated || !fontsLoaded) return null
 
+  const styledTheme = buildTheme(getTokens(profile?.theme ?? 'light', profile?.accentColor))
+
   return (
     <GestureHandlerRootView style={{ flex: 1 }}>
       <ThemeProvider theme={profile?.theme} accentColor={profile?.accentColor}>
-        <Stack screenOptions={{ headerShown: false }}>
+        <StyledThemeProvider theme={styledTheme}>
+          <Stack screenOptions={{ headerShown: false }}>
           <Stack.Screen name="index" />
           <Stack.Screen name="onboarding" />
           <Stack.Screen name="(tabs)" />
@@ -46,7 +52,8 @@ export default function RootLayout() {
           <Stack.Screen name="link/[id]" options={{ presentation: 'modal' }} />
           <Stack.Screen name="link/reorder" options={{ presentation: 'modal' }} />
           <Stack.Screen name="share" options={{ presentation: 'modal' }} />
-        </Stack>
+          </Stack>
+        </StyledThemeProvider>
       </ThemeProvider>
     </GestureHandlerRootView>
   )

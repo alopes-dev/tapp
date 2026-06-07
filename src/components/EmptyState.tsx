@@ -1,7 +1,8 @@
 import React from 'react'
-import { View, Text } from 'react-native'
-import { useTheme } from '../theme/ThemeProvider'
+import { Ionicons } from '@expo/vector-icons'
+import { useTheme } from 'styled-components/native'
 import { PillButton } from './PillButton'
+import * as S from './EmptyState.styles'
 
 export function EmptyState({
   icon,
@@ -16,27 +17,19 @@ export function EmptyState({
   ctaLabel?: string
   onCtaPress?: () => void
 }) {
-  const t = useTheme()
+  const theme = useTheme()
   return (
-    <View style={{ alignItems: 'center', paddingVertical: 32, paddingHorizontal: 24 }}>
-      <Text style={{ fontSize: 40, marginBottom: 12 }}>{icon}</Text>
-      <Text style={{ fontFamily: 'Poppins_700Bold', fontSize: 16, color: t.textPrimary, marginBottom: 4 }}>
-        {title}
-      </Text>
-      {subtitle ? (
-        <Text
-          style={{
-            fontFamily: 'Poppins_400Regular',
-            fontSize: 13,
-            color: t.textSecondary,
-            textAlign: 'center',
-            marginBottom: 16,
-          }}
-        >
-          {subtitle}
-        </Text>
-      ) : null}
+    <S.Container>
+      <S.IconWrap>
+        <Ionicons
+          name={icon as React.ComponentProps<typeof Ionicons>['name']}
+          size={40}
+          color={theme.colors.textSecondary}
+        />
+      </S.IconWrap>
+      <S.Title>{title}</S.Title>
+      {subtitle ? <S.Subtitle>{subtitle}</S.Subtitle> : null}
       {ctaLabel && onCtaPress ? <PillButton label={ctaLabel} variant="accent" onPress={onCtaPress} /> : null}
-    </View>
+    </S.Container>
   )
 }

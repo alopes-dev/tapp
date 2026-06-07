@@ -1,38 +1,28 @@
 import React from 'react'
-import { Pressable, Text, ViewStyle } from 'react-native'
-import { useTheme } from '../theme/ThemeProvider'
+import { ViewStyle, StyleProp } from 'react-native'
+import * as S from './PillButton.styles'
 
 type Props = {
   label: string
   onPress?: () => void
   variant?: 'primary' | 'accent'
   disabled?: boolean
-  style?: ViewStyle
+  style?: StyleProp<ViewStyle>
 }
 
 export function PillButton({ label, onPress, variant = 'primary', disabled = false, style }: Props) {
-  const t = useTheme()
-  const bg = variant === 'accent' ? t.accent : t.buttonBg
-  const fg = variant === 'accent' ? '#1A1A1A' : t.buttonText
   return (
-    <Pressable
+    <S.Button
+      $variant={variant}
+      $disabled={disabled}
+      style={style}
       accessibilityRole="button"
       accessibilityState={{ disabled }}
-      onPress={() => { if (!disabled && onPress) onPress() }}
-      style={[
-        {
-          backgroundColor: bg,
-          borderRadius: 30,
-          paddingVertical: 16,
-          paddingHorizontal: 24,
-          alignItems: 'center',
-          justifyContent: 'center',
-          opacity: disabled ? 0.4 : 1,
-        },
-        style,
-      ]}
+      onPress={() => {
+        if (!disabled && onPress) onPress()
+      }}
     >
-      <Text style={{ color: fg, fontFamily: 'Poppins_600SemiBold', fontSize: 15 }}>{label}</Text>
-    </Pressable>
+      <S.Label $variant={variant}>{label}</S.Label>
+    </S.Button>
   )
 }
