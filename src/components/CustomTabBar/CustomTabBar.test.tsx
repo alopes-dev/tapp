@@ -1,10 +1,10 @@
 import React from 'react'
-import { render, fireEvent } from '../test/render'
+import { render, fireEvent } from '../../test/render'
 
 const mockPush = jest.fn()
 jest.mock('expo-router', () => ({ useRouter: () => ({ push: mockPush }) }))
 
-import { TabBar } from './TabBar'
+import { CustomTabBar } from './CustomTabBar'
 
 function makeProps(activeIndex = 0) {
   const navigate = jest.fn()
@@ -24,17 +24,19 @@ function makeProps(activeIndex = 0) {
   return { props, navigate }
 }
 
-describe('TabBar', () => {
+describe('CustomTabBar', () => {
   beforeEach(() => mockPush.mockClear())
+
   it('navigates between tabs when a tab is pressed', () => {
     const { props, navigate } = makeProps(0)
-    const { getByTestId } = render(<TabBar {...props} />)
+    const { getByTestId } = render(<CustomTabBar {...props} />)
     fireEvent.press(getByTestId('tab-settings'))
     expect(navigate).toHaveBeenCalledWith('settings')
   })
-  it('routes to the add-link modal when the center FAB is pressed', () => {
+
+  it('routes to add-link when the center FAB is pressed', () => {
     const { props } = makeProps(0)
-    const { getByTestId } = render(<TabBar {...props} />)
+    const { getByTestId } = render(<CustomTabBar {...props} />)
     fireEvent.press(getByTestId('tab-fab'))
     expect(mockPush).toHaveBeenCalledWith('/link/add')
   })
