@@ -21,6 +21,7 @@ export default function PublicProfile() {
   const localLinks = useLinksStore((s) => s.links)
   const incrementClicks = useLinksStore((s) => s.incrementClicks)
   const recordView = useAnalyticsStore((s) => s.recordView)
+  const recordLinkClick = useAnalyticsStore((s) => s.recordLinkClick)
 
   const isOwn = !!localProfile && localProfile.username === username
   const seed = !isOwn ? discoverySeed.find((w) => w.profile.username === username) : undefined
@@ -44,7 +45,10 @@ export default function PublicProfile() {
   }
 
   const onLinkPress = (link: Link) => {
-    if (isOwn) incrementClicks(link.id)
+    if (isOwn) {
+      incrementClicks(link.id)
+      recordLinkClick(link.id)
+    }
     Linking.openURL(link.url).catch(() => {})
   }
 

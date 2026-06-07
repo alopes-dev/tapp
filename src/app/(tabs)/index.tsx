@@ -11,6 +11,7 @@ import { LinkRow } from '../../components/LinkRow'
 import { SectionHeader } from '../../components/SectionHeader'
 import { useProfileStore } from '../../store/profileStore'
 import { useLinksStore } from '../../store/linksStore'
+import { useAnalyticsStore } from '../../store/analyticsStore'
 import { LinkCategory, Link } from '../../types'
 
 export default function Home() {
@@ -19,6 +20,7 @@ export default function Home() {
   const profile = useProfileStore((s) => s.profile)
   const links = useLinksStore((s) => s.links)
   const incrementClicks = useLinksStore((s) => s.incrementClicks)
+  const recordLinkClick = useAnalyticsStore((s) => s.recordLinkClick)
 
   if (!profile) return null
 
@@ -27,6 +29,7 @@ export default function Home() {
 
   const openLink = (id: string, url: string) => {
     incrementClicks(id)
+    recordLinkClick(id)
     Linking.openURL(url).catch(() => {})
   }
 
@@ -34,9 +37,11 @@ export default function Home() {
   const CATEGORY_TITLE: Record<LinkCategory, string> = {
     social: 'Social', portfolio: 'Portfolio', contact: 'Contact', custom: 'Custom',
   }
+  // Exclude the pinned link from the category sections — it is already shown
+  // in the Pinned card above, so it should not appear twice.
   const grouped = CATEGORY_ORDER.map((cat) => ({
     cat,
-    items: activeLinks.filter((l) => l.category === cat),
+    items: activeLinks.filter((l) => l.category === cat && l.id !== profile.pinnedLinkId),
   })).filter((g) => g.items.length > 0)
 
   return (

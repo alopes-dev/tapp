@@ -12,6 +12,7 @@ jest.mock('react-native/Libraries/Linking/Linking', () => ({
 import Home from './index'
 import { useProfileStore } from '../../store/profileStore'
 import { useLinksStore } from '../../store/linksStore'
+import { useAnalyticsStore } from '../../store/analyticsStore'
 import { Profile } from '../../types'
 
 const sample: Profile = {
@@ -25,6 +26,7 @@ describe('My Wallet home', () => {
     mockPush.mockClear(); mockOpenURL.mockClear()
     useProfileStore.setState({ profile: sample })
     useLinksStore.setState({ links: [], sections: [] })
+    useAnalyticsStore.setState({ profileViews: 0, lastViewedAt: null, linkClicks: {} })
   })
 
   it('renders the profile name, username and status', () => {
@@ -46,9 +48,12 @@ describe('My Wallet home', () => {
       url: 'https://instagram.com/robertfox', icon: 'instagram', section: null,
     })
     const { getByText } = render(<Home />)
+    const id = useLinksStore.getState().links[0].id
     fireEvent.press(getByText('Instagram'))
     expect(mockOpenURL).toHaveBeenCalledWith('https://instagram.com/robertfox')
     expect(useLinksStore.getState().links[0].clicks).toBe(1)
+    // analytics must also record the tap (drives the Analytics screen)
+    expect(useAnalyticsStore.getState().linkClicks[id]).toBe(1)
   })
 
   it('groups links under category section headers', () => {
