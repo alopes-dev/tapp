@@ -7,11 +7,13 @@ import { Card } from '../../components/Card'
 import { Avatar } from '../../components/Avatar'
 import { StatusBadge } from '../../components/StatusBadge'
 import { TagChip } from '../../components/TagChip'
-import { PlatformIcon } from '../../components/PlatformIcon'
 import { PillButton } from '../../components/PillButton'
 import { EmptyState } from '../../components/EmptyState'
+import { LinkRow } from '../../components/LinkRow'
+import { SectionHeader } from '../../components/SectionHeader'
 import { useProfileStore } from '../../store/profileStore'
 import { useLinksStore } from '../../store/linksStore'
+import { LinkCategory, Link } from '../../types'
 
 export default function Home() {
   const t = useTheme()
@@ -23,11 +25,21 @@ export default function Home() {
   if (!profile) return null
 
   const activeLinks = links.filter((l) => l.active).sort((a, b) => a.order - b.order)
+  const pinned = profile.pinnedLinkId ? activeLinks.find((l) => l.id === profile.pinnedLinkId) : undefined
 
   const openLink = (id: string, url: string) => {
     incrementClicks(id)
     Linking.openURL(url).catch(() => {})
   }
+
+  const CATEGORY_ORDER: LinkCategory[] = ['social', 'portfolio', 'contact', 'custom']
+  const CATEGORY_TITLE: Record<LinkCategory, string> = {
+    social: 'Social', portfolio: 'Portfolio', contact: 'Contact', custom: 'Custom',
+  }
+  const grouped = CATEGORY_ORDER.map((cat) => ({
+    cat,
+    items: activeLinks.filter((l) => l.category === cat),
+  })).filter((g) => g.items.length > 0)
 
   return (
     <View style={{ flex: 1, backgroundColor: t.background }}>
@@ -120,9 +132,25 @@ export default function Home() {
             </Pressable>
           </Card>
 
+          {/* pinned */}
+          {pinned ? (
+            <Card style={{ marginBottom: 14, borderWidth: 1, borderColor: t.accent }}>
+              <Text
+                style={{ fontFamily: 'Poppins_600SemiBold', fontSize: 12, color: t.textSecondary, marginBottom: 6 }}
+              >
+                Pinned
+              </Text>
+              <LinkRow
+                link={pinned}
+                onPress={() => openLink(pinned.id, pinned.url)}
+                onAction={() => router.push(`/link/${pinned.id}`)}
+              />
+            </Card>
+          ) : null}
+
           {/* links */}
           {activeLinks.length === 0 ? (
-            <Card>
+            <Card style={{ marginBottom: 14 }}>
               <EmptyState
                 icon="🔗"
                 title="No links yet"
@@ -133,38 +161,32 @@ export default function Home() {
             </Card>
           ) : (
             <Card style={{ marginBottom: 14 }}>
-              <Text
-                style={{
-                  fontFamily: 'Poppins_600SemiBold',
-                  fontSize: 13,
-                  color: t.textPrimary,
-                  marginBottom: 10,
-                }}
+              <View
+                style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}
               >
-                {activeLinks.length} active link{activeLinks.length > 1 ? 's' : ''}
-              </Text>
-              {activeLinks.map((link) => (
-                <Pressable
-                  key={link.id}
-                  onPress={() => openLink(link.id, link.url)}
-                  style={{ flexDirection: 'row', alignItems: 'center', paddingVertical: 8 }}
-                >
-                  <PlatformIcon platform={link.platform} size={38} />
-                  <View style={{ flex: 1, marginLeft: 12 }}>
-                    <Text style={{ fontFamily: 'Poppins_600SemiBold', fontSize: 14, color: t.textPrimary }}>
-                      {link.label}
+                <Text style={{ fontFamily: 'Poppins_600SemiBold', fontSize: 13, color: t.textPrimary }}>
+                  {activeLinks.length} active link{activeLinks.length > 1 ? 's' : ''}
+                </Text>
+                {activeLinks.length > 1 ? (
+                  <Pressable onPress={() => router.push('/link/reorder')}>
+                    <Text style={{ fontFamily: 'Poppins_600SemiBold', fontSize: 12, color: t.textSecondary }}>
+                      Reorder
                     </Text>
-                    <Text
-                      numberOfLines={1}
-                      style={{ fontFamily: 'Poppins_400Regular', fontSize: 11, color: t.textSecondary }}
-                    >
-                      {link.url}
-                    </Text>
-                  </View>
-                  <Text style={{ fontFamily: 'Poppins_500Medium', fontSize: 11, color: t.textSecondary }}>
-                    {link.clicks} taps
-                  </Text>
-                </Pressable>
+                  </Pressable>
+                ) : null}
+              </View>
+              {grouped.map((g) => (
+                <View key={g.cat}>
+                  <SectionHeader title={CATEGORY_TITLE[g.cat].toUpperCase()} />
+                  {g.items.map((link: Link) => (
+                    <LinkRow
+                      key={link.id}
+                      link={link}
+                      onPress={() => openLink(link.id, link.url)}
+                      onAction={() => router.push(`/link/${link.id}`)}
+                    />
+                  ))}
+                </View>
               ))}
             </Card>
           )}

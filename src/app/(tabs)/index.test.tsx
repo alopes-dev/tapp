@@ -50,4 +50,40 @@ describe('My Wallet home', () => {
     expect(mockOpenURL).toHaveBeenCalledWith('https://instagram.com/robertfox')
     expect(useLinksStore.getState().links[0].clicks).toBe(1)
   })
+
+  it('groups links under category section headers', () => {
+    useLinksStore.getState().addLink({
+      category: 'social', platform: 'instagram', label: 'Instagram',
+      url: 'https://instagram.com/x', icon: 'instagram', section: null,
+    })
+    useLinksStore.getState().addLink({
+      category: 'contact', platform: 'email', label: 'Email',
+      url: 'mailto:a@b.com', icon: 'email', section: null,
+    })
+    const { getByText } = render(<Home />)
+    expect(getByText('SOCIAL')).toBeTruthy()
+    expect(getByText('CONTACT')).toBeTruthy()
+  })
+
+  it('shows a pinned link card when a link is pinned', () => {
+    useLinksStore.getState().addLink({
+      category: 'social', platform: 'instagram', label: 'Instagram',
+      url: 'https://instagram.com/x', icon: 'instagram', section: null,
+    })
+    const pinnedId = useLinksStore.getState().links[0].id
+    useProfileStore.setState({ profile: { ...sample, pinnedLinkId: pinnedId } })
+    const { getByText } = render(<Home />)
+    expect(getByText('Pinned')).toBeTruthy()
+  })
+
+  it('opens the edit screen from a row action', () => {
+    useLinksStore.getState().addLink({
+      category: 'social', platform: 'instagram', label: 'Instagram',
+      url: 'https://instagram.com/x', icon: 'instagram', section: null,
+    })
+    const id = useLinksStore.getState().links[0].id
+    const { getByTestId } = render(<Home />)
+    fireEvent.press(getByTestId(`link-action-${id}`))
+    expect(mockPush).toHaveBeenCalledWith(`/link/${id}`)
+  })
 })
