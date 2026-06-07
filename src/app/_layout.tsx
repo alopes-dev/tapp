@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Stack } from 'expo-router'
+import { GestureHandlerRootView } from 'react-native-gesture-handler'
 import {
   useFonts,
   Poppins_400Regular,
@@ -35,13 +36,17 @@ export default function RootLayout() {
   if (!hydrated || !fontsLoaded) return null
 
   return (
-    <ThemeProvider theme={profile?.theme} accentColor={profile?.accentColor}>
-      <Stack screenOptions={{ headerShown: false }}>
-        <Stack.Screen name="index" />
-        <Stack.Screen name="onboarding" />
-        <Stack.Screen name="(tabs)" />
-        <Stack.Screen name="link/add" options={{ presentation: 'modal' }} />
-      </Stack>
-    </ThemeProvider>
+    <GestureHandlerRootView style={{ flex: 1 }}>
+      <ThemeProvider theme={profile?.theme} accentColor={profile?.accentColor}>
+        <Stack screenOptions={{ headerShown: false }}>
+          <Stack.Screen name="index" />
+          <Stack.Screen name="onboarding" />
+          <Stack.Screen name="(tabs)" />
+          <Stack.Screen name="link/add" options={{ presentation: 'modal' }} />
+          <Stack.Screen name="link/[id]" options={{ presentation: 'modal' }} />
+          <Stack.Screen name="link/reorder" options={{ presentation: 'modal' }} />
+        </Stack>
+      </ThemeProvider>
+    </GestureHandlerRootView>
   )
 }
