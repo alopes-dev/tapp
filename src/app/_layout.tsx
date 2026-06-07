@@ -45,6 +45,7 @@ export default function RootLayout() {
           <Stack.Screen name="link/add" options={{ presentation: 'modal' }} />
           <Stack.Screen name="link/[id]" options={{ presentation: 'modal' }} />
           <Stack.Screen name="link/reorder" options={{ presentation: 'modal' }} />
+          <Stack.Screen name="share" options={{ presentation: 'modal' }} />
         </Stack>
       </ThemeProvider>
     </GestureHandlerRootView>
