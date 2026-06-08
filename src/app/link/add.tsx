@@ -1,6 +1,6 @@
 import React, { useMemo, useState } from 'react'
 import { FlatList } from 'react-native'
-import { useRouter } from 'expo-router'
+import { useRouter, useLocalSearchParams } from 'expo-router'
 import { Ionicons } from '@expo/vector-icons'
 import { useTheme } from 'styled-components/native'
 import { SearchBar } from '../../components/SearchBar/SearchBar'
@@ -11,6 +11,7 @@ import { TextField } from '../../components/TextField'
 import { PillButton } from '../../components/PillButton'
 import { getPlatform, buildPlatformUrl } from '../../theme/platforms'
 import { useLinksStore } from '../../store/linksStore'
+import { useWalletsStore } from '../../store/walletsStore'
 import { validateUrl } from '../../services/validation'
 import * as S from './add.styles'
 
@@ -30,7 +31,9 @@ const mostPopular: PopularPlatform[] = [
 export default function AddLink() {
   const theme = useTheme()
   const router = useRouter()
+  const { walletId } = useLocalSearchParams<{ walletId?: string }>()
   const addLink = useLinksStore((s) => s.addLink)
+  const addWalletLink = useWalletsStore((s) => s.addLink)
 
   const [query, setQuery] = useState('')
   const [selected, setSelected] = useState<string | null>(null)
@@ -58,7 +61,16 @@ export default function AddLink() {
       return
     }
     const def = getPlatform(selected)
-    addLink({ category: def.category, platform: selected, label: def.label, url, icon: selected, section: null })
+    if (walletId) {
+      // Adding to a specific wallet (from the Wallet Detail screen).
+      addWalletLink(walletId, {
+        category: def.category, platform: selected, label: def.label, url,
+        icon: selected, iconColor: '#FFFFFF', active: true, clicks: 0, order: 0,
+      })
+    } else {
+      // Legacy global link (FAB / Home + button).
+      addLink({ category: def.category, platform: selected, label: def.label, url, icon: selected, section: null })
+    }
     router.back()
   }
 
