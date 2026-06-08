@@ -1,5 +1,7 @@
-import { View, Text } from 'react-native'
+import { View, Text, Pressable } from 'react-native'
 import styled from 'styled-components/native'
+
+export const Body = styled(Pressable)``
 
 export const Card = styled(View)<{ $w: number }>`
   width: ${({ $w }) => $w}px;

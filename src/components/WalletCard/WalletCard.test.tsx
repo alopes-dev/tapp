@@ -5,15 +5,19 @@ import { Wallet } from '../../types'
 
 const wallet: Wallet = {
   id: 'w1', type: 'business', label: 'Business', sublabel: 'profile', name: 'Robert Fox',
-  bio: 'CEO at Orbix', avatar: '', connectedCount: 36, directMode: false, activeLinkCount: 5,
-  linkPlatforms: ['instagram'],
+  bio: 'CEO at Orbix', avatar: '', directMode: false, createdAt: '', updatedAt: '',
+  links: [],
+  connections: [
+    { id: 'c1', walletId: 'w1', name: 'A', avatar: '', location: 'LA', connectedAt: '' },
+    { id: 'c2', walletId: 'w1', name: 'B', avatar: '', location: 'LA', connectedAt: '' },
+  ],
 }
 
 describe('WalletCard', () => {
-  it('renders label, connected count, name and bio', () => {
+  it('renders label, connected count (from connections), name and bio', () => {
     const { getByText } = render(<WalletCard wallet={wallet} width={320} onToggleDirect={() => {}} />)
     expect(getByText('Business')).toBeTruthy()
-    expect(getByText('36+')).toBeTruthy()
+    expect(getByText('2+')).toBeTruthy()
     expect(getByText('Robert Fox')).toBeTruthy()
     expect(getByText('CEO at Orbix')).toBeTruthy()
   })

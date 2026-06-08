@@ -35,7 +35,8 @@ describe('My Wallet home', () => {
     const { getByText } = render(<Home />)
     expect(getByText('Robert Fox')).toBeTruthy()
     expect(getByText('Business')).toBeTruthy()
-    expect(getByText('36+')).toBeTruthy()
+    // connected count comes from the wallet's connections (seeded from the discovery seed = 3)
+    expect(getByText('3+')).toBeTruthy()
   })
 
   it('routes to add-link when the + button is pressed', () => {

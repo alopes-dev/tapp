@@ -32,3 +32,14 @@ export const Location = styled(Text)`
   font-size: 11px;
   color: ${({ theme }) => theme.colors.textMuted};
 `
+export const EmptyWrap = styled(View)`
+  align-items: center;
+  padding: 12px 0;
+`
+export const EmptyText = styled(Text)`
+  font-family: Poppins_400Regular;
+  font-size: 12px;
+  color: ${({ theme }) => theme.colors.textMuted};
+  text-align: center;
+  margin-top: 6px;
+`

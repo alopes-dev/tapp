@@ -14,7 +14,7 @@ import { useLinksStore } from '../../store/linksStore'
 import { useAnalyticsStore } from '../../store/analyticsStore'
 import { useWalletsStore } from '../../store/walletsStore'
 import { discoverySeed } from '../../services/discoverySeed'
-import { LinkCategory, Link } from '../../types'
+import { LinkCategory, Link, WalletLink, Connection } from '../../types'
 import * as S from './index.styles'
 
 export default function Home() {
@@ -25,44 +25,46 @@ export default function Home() {
   const incrementClicks = useLinksStore((s) => s.incrementClicks)
   const recordLinkClick = useAnalyticsStore((s) => s.recordLinkClick)
   const wallets = useWalletsStore((s) => s.wallets)
+  const activeId = useWalletsStore((s) => s.activeId)
   const ensureSeeded = useWalletsStore((s) => s.ensureSeeded)
-  const syncPrimary = useWalletsStore((s) => s.syncPrimary)
+  const syncPrimaryIdentity = useWalletsStore((s) => s.syncPrimaryIdentity)
   const setActive = useWalletsStore((s) => s.setActive)
   const setDirectMode = useWalletsStore((s) => s.setDirectMode)
   const addWallet = useWalletsStore((s) => s.addWallet)
 
   const activeLinks = links.filter((l) => l.active).sort((a, b) => a.order - b.order)
-  const platforms = Array.from(new Set(activeLinks.map((l) => l.platform)))
 
-  // Seed the primary wallet from the profile once, then keep it in sync.
+  // Seed the primary wallet (identity + links + connections) once; keep identity synced.
   useEffect(() => {
     if (!profile) return
     if (wallets.length === 0) {
+      const seedLinks: WalletLink[] = activeLinks.map((l) => ({
+        id: l.id, walletId: '', category: l.category, platform: l.platform, label: l.label,
+        url: l.url, icon: l.icon, iconColor: '#FFFFFF', active: l.active, clicks: l.clicks, order: l.order,
+      }))
+      const seedConns: Connection[] = discoverySeed.map((w) => ({
+        id: w.profile.username, walletId: '', name: w.profile.name, avatar: w.profile.avatar,
+        location: 'Los Angeles, CA', connectedAt: '2026-01-01T00:00:00.000Z',
+      }))
       ensureSeeded({
-        type: 'business',
-        label: 'Business',
-        sublabel: 'profile',
-        name: profile.name,
-        bio: profile.bio,
-        avatar: profile.avatar,
-        connectedCount: 36,
-        directMode: true,
-        activeLinkCount: activeLinks.length,
-        linkPlatforms: platforms,
+        type: 'business', label: 'Business', sublabel: 'profile',
+        name: profile.name, bio: profile.bio, avatar: profile.avatar, directMode: true,
+        links: seedLinks, connections: seedConns,
       })
     } else {
-      syncPrimary({
-        name: profile.name,
-        bio: profile.bio,
-        avatar: profile.avatar,
-        activeLinkCount: activeLinks.length,
-        linkPlatforms: platforms,
-      })
+      syncPrimaryIdentity({ name: profile.name, bio: profile.bio, avatar: profile.avatar })
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [profile, links])
 
   if (!profile) return null
+
+  const activeWallet = wallets.find((w) => w.id === activeId) ?? wallets[0]
+  const activeIndex = Math.max(0, wallets.findIndex((w) => w.id === activeWallet?.id))
+  const social = activeWallet ? activeWallet.links.filter((l) => l.category === 'social') : []
+  const activeSocialCount = social.filter((l) => l.active).length
+  const socialPlatforms = social.map((l) => l.platform).slice(0, 4)
+  const recent = (activeWallet?.connections ?? []).slice(0, 3)
 
   const pinned = profile.pinnedLinkId ? activeLinks.find((l) => l.id === profile.pinnedLinkId) : undefined
   const openLink = (id: string, url: string) => {
@@ -79,13 +81,6 @@ export default function Home() {
     cat,
     items: activeLinks.filter((l) => l.category === cat && l.id !== profile.pinnedLinkId),
   })).filter((g) => g.items.length > 0)
-
-  const connections = discoverySeed.map((w) => ({
-    username: w.profile.username,
-    name: w.profile.name,
-    location: 'Los Angeles, CA',
-    avatar: w.profile.avatar,
-  }))
 
   return (
     <S.Screen>
@@ -104,20 +99,15 @@ export default function Home() {
           <S.CarouselWrap>
             <WalletCarousel
               wallets={wallets}
+              activeIndex={activeIndex}
               onActiveIndexChange={(i) => {
                 if (i < wallets.length) setActive(wallets[i].id)
               }}
               onToggleDirect={(id, v) => setDirectMode(id, v)}
               onAddWallet={() =>
-                addWallet({
-                  name: profile.name,
-                  type: 'personal',
-                  label: 'Personal',
-                  sublabel: 'profile',
-                  bio: profile.bio,
-                  avatar: profile.avatar,
-                })
+                addWallet({ name: profile.name, type: 'personal', label: 'Personal', sublabel: 'profile', bio: profile.bio, avatar: profile.avatar })
               }
+              onCardPress={(id) => router.push(`/wallet/${id}` as any)}
             />
           </S.CarouselWrap>
 
@@ -140,11 +130,14 @@ export default function Home() {
 
           <S.BottomRow>
             <ActiveLinksCard
-              count={activeLinks.length}
-              platforms={platforms}
+              count={activeSocialCount}
+              platforms={socialPlatforms}
               onUpgrade={() => router.push('/(tabs)/settings' as any)}
             />
-            <RecentConnections connections={connections} onPress={(u) => router.push(`/u/${u}` as any)} />
+            <RecentConnections
+              connections={recent.map((c) => ({ id: c.id, name: c.name, location: c.location, avatar: c.avatar }))}
+              onPress={(id) => router.push(`/u/${id}` as any)}
+            />
           </S.BottomRow>
 
           {pinned ? (

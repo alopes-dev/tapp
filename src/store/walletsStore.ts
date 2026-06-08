@@ -1,10 +1,13 @@
 import { create } from 'zustand'
-import { Wallet, WalletType } from '../types'
+import { Wallet, WalletLink, Connection, WalletType } from '../types'
 
 let counter = 0
-function walletId(): string {
+function genId(prefix: string): string {
   counter += 1
-  return `wal_${Date.now().toString(36)}_${counter}`
+  return `${prefix}_${Date.now().toString(36)}_${counter}`
+}
+function nowIso(): string {
+  return new Date().toISOString()
 }
 
 type NewWallet = {
@@ -14,31 +17,49 @@ type NewWallet = {
   sublabel?: string
   bio?: string
   avatar?: string
-  connectedCount?: number
   directMode?: boolean
-  activeLinkCount?: number
-  linkPlatforms?: string[]
 }
+type SeedWallet = Omit<Wallet, 'id' | 'createdAt' | 'updatedAt'>
+type NewLink = Omit<WalletLink, 'id' | 'walletId'>
+type NewConnection = Omit<Connection, 'id' | 'walletId'>
 
 type WalletsState = {
   wallets: Wallet[]
   activeId: string | null
+
+  // wallet CRUD
   addWallet: (input: NewWallet) => string
+  updateWallet: (id: string, data: Partial<Omit<Wallet, 'id'>>) => void
+  deleteWallet: (id: string) => void
   setActive: (id: string) => void
   setDirectMode: (id: string, value: boolean) => void
-  /** Replace the whole list (used by hydration). */
+
+  // hydration / seeding
   setWallets: (wallets: Wallet[], activeId?: string | null) => void
-  /** Seed a single primary wallet if none exist yet. */
-  ensureSeeded: (seed: Omit<Wallet, 'id'>) => void
-  /** Update the fields of the primary (first) wallet in place. */
-  syncPrimary: (patch: Partial<Omit<Wallet, 'id'>>) => void
+  ensureSeeded: (seed: SeedWallet) => void
+  syncPrimaryIdentity: (patch: { name: string; bio: string; avatar: string }) => void
+
+  // per-wallet links
+  addLink: (walletId: string, link: NewLink) => void
+  updateLink: (walletId: string, linkId: string, data: Partial<WalletLink>) => void
+  deleteLink: (walletId: string, linkId: string) => void
+  reorderLinks: (walletId: string, links: WalletLink[]) => void
+
+  // per-wallet connections
+  addConnection: (walletId: string, connection: NewConnection) => void
+  removeConnection: (walletId: string, connectionId: string) => void
+}
+
+function mapWallet(s: WalletsState, id: string, fn: (w: Wallet) => Wallet): Wallet[] {
+  return s.wallets.map((w) => (w.id === id ? fn(w) : w))
 }
 
 export const useWalletsStore = create<WalletsState>((set, get) => ({
   wallets: [],
   activeId: null,
+
   addWallet: (input) => {
-    const id = walletId()
+    const id = genId('wal')
     const wallet: Wallet = {
       id,
       type: input.type ?? 'personal',
@@ -47,28 +68,99 @@ export const useWalletsStore = create<WalletsState>((set, get) => ({
       name: input.name,
       bio: input.bio ?? '',
       avatar: input.avatar ?? '',
-      connectedCount: input.connectedCount ?? 0,
       directMode: input.directMode ?? false,
-      activeLinkCount: input.activeLinkCount ?? 0,
-      linkPlatforms: input.linkPlatforms ?? [],
+      links: [],
+      connections: [],
+      createdAt: nowIso(),
+      updatedAt: nowIso(),
     }
     set((s) => ({ wallets: [...s.wallets, wallet], activeId: s.activeId ?? id }))
     return id
   },
+
+  updateWallet: (id, data) =>
+    set((s) => ({ wallets: mapWallet(s, id, (w) => ({ ...w, ...data, updatedAt: nowIso() })) })),
+
+  deleteWallet: (id) =>
+    set((s) => ({
+      wallets: s.wallets.filter((w) => w.id !== id),
+      activeId: s.activeId === id ? (s.wallets.find((w) => w.id !== id)?.id ?? null) : s.activeId,
+    })),
+
   setActive: (id) => set({ activeId: id }),
+
   setDirectMode: (id, value) =>
-    set((s) => ({ wallets: s.wallets.map((w) => (w.id === id ? { ...w, directMode: value } : w)) })),
+    set((s) => ({ wallets: mapWallet(s, id, (w) => ({ ...w, directMode: value, updatedAt: nowIso() })) })),
+
   setWallets: (wallets, activeId) =>
     set((s) => ({ wallets, activeId: activeId ?? s.activeId ?? wallets[0]?.id ?? null })),
+
   ensureSeeded: (seed) => {
     if (get().wallets.length > 0) return
-    const id = walletId()
-    set({ wallets: [{ ...seed, id }], activeId: id })
+    const id = genId('wal')
+    const links = seed.links.map((l) => ({ ...l, walletId: id }))
+    const connections = seed.connections.map((c) => ({ ...c, walletId: id }))
+    set({ wallets: [{ ...seed, id, links, connections, createdAt: nowIso(), updatedAt: nowIso() }], activeId: id })
   },
-  syncPrimary: (patch) =>
+
+  syncPrimaryIdentity: (patch) =>
     set((s) => {
       if (s.wallets.length === 0) return s
       const [first, ...rest] = s.wallets
-      return { wallets: [{ ...first, ...patch }, ...rest] }
+      return { wallets: [{ ...first, ...patch, updatedAt: nowIso() }, ...rest] }
     }),
+
+  addLink: (walletId, link) =>
+    set((s) => ({
+      wallets: mapWallet(s, walletId, (w) => ({
+        ...w,
+        links: [...w.links, { ...link, id: genId('wln'), walletId, order: w.links.length }],
+        updatedAt: nowIso(),
+      })),
+    })),
+
+  updateLink: (walletId, linkId, data) =>
+    set((s) => ({
+      wallets: mapWallet(s, walletId, (w) => ({
+        ...w,
+        links: w.links.map((l) => (l.id === linkId ? { ...l, ...data } : l)),
+        updatedAt: nowIso(),
+      })),
+    })),
+
+  deleteLink: (walletId, linkId) =>
+    set((s) => ({
+      wallets: mapWallet(s, walletId, (w) => ({
+        ...w,
+        links: w.links.filter((l) => l.id !== linkId),
+        updatedAt: nowIso(),
+      })),
+    })),
+
+  reorderLinks: (walletId, links) =>
+    set((s) => ({
+      wallets: mapWallet(s, walletId, (w) => ({
+        ...w,
+        links: links.map((l, i) => ({ ...l, order: i })),
+        updatedAt: nowIso(),
+      })),
+    })),
+
+  addConnection: (walletId, connection) =>
+    set((s) => ({
+      wallets: mapWallet(s, walletId, (w) => ({
+        ...w,
+        connections: [{ ...connection, id: genId('con'), walletId }, ...w.connections],
+        updatedAt: nowIso(),
+      })),
+    })),
+
+  removeConnection: (walletId, connectionId) =>
+    set((s) => ({
+      wallets: mapWallet(s, walletId, (w) => ({
+        ...w,
+        connections: w.connections.filter((c) => c.id !== connectionId),
+        updatedAt: nowIso(),
+      })),
+    })),
 }))

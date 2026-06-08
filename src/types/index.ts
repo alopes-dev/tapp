@@ -49,10 +49,35 @@ export type SampleWallet = {
   links: Link[]
 }
 
-export type WalletType = 'business' | 'personal' | 'creative'
+export type WalletType = 'business' | 'personal' | 'creative' | 'custom'
 
-// A swipeable wallet identity on the Home screen. The primary wallet is seeded
-// from the user's Profile; additional wallets are standalone identities.
+// A link owned by a specific wallet (separate from the global linksStore that
+// powers the legacy /link screens + public profile).
+export type WalletLink = {
+  id: string
+  walletId: string
+  category: LinkCategory
+  platform: string
+  label: string
+  url: string
+  icon: string
+  iconColor: string
+  active: boolean
+  clicks: number
+  order: number
+}
+
+export type Connection = {
+  id: string
+  walletId: string
+  name: string
+  avatar: string
+  location: string
+  connectedAt: string
+}
+
+// A swipeable wallet on the Home screen, with its own links + connections.
+// The primary wallet is seeded from the user's Profile.
 export type Wallet = {
   id: string
   type: WalletType
@@ -61,8 +86,9 @@ export type Wallet = {
   name: string
   bio: string
   avatar: string
-  connectedCount: number
   directMode: boolean
-  activeLinkCount: number
-  linkPlatforms: string[] // platform keys for the icon row
+  links: WalletLink[]
+  connections: Connection[]
+  createdAt: string
+  updatedAt: string
 }

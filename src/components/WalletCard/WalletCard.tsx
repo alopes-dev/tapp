@@ -10,30 +10,34 @@ export function WalletCard({
   wallet,
   width,
   onToggleDirect,
+  onPress,
 }: {
   wallet: Wallet
   width: number
   onToggleDirect: (value: boolean) => void
+  onPress?: () => void
 }) {
   const theme = useTheme()
   return (
     <S.Card $w={width}>
-      <S.TopRow>
-        <S.LabelCol>
-          <S.TypeLabel>{wallet.label}</S.TypeLabel>
-          <S.TypeSub>{wallet.sublabel}</S.TypeSub>
-        </S.LabelCol>
-        <S.CountCol>
-          <S.Count>{wallet.connectedCount}+</S.Count>
-          <S.Connected>Connected</S.Connected>
-        </S.CountCol>
-      </S.TopRow>
+      <S.Body onPress={onPress} accessibilityRole="button">
+        <S.TopRow>
+          <S.LabelCol>
+            <S.TypeLabel>{wallet.label}</S.TypeLabel>
+            <S.TypeSub>{wallet.sublabel}</S.TypeSub>
+          </S.LabelCol>
+          <S.CountCol>
+            <S.Count>{wallet.connections.length}+</S.Count>
+            <S.Connected>Connected</S.Connected>
+          </S.CountCol>
+        </S.TopRow>
 
-      <S.Center>
-        <Avatar uri={wallet.avatar || undefined} name={wallet.name} size={56} shape="circle" />
-        <S.Name>{wallet.name}</S.Name>
-        {wallet.bio ? <S.Bio>{wallet.bio}</S.Bio> : null}
-      </S.Center>
+        <S.Center>
+          <Avatar uri={wallet.avatar || undefined} name={wallet.name} size={56} shape="circle" />
+          <S.Name>{wallet.name}</S.Name>
+          {wallet.bio ? <S.Bio>{wallet.bio}</S.Bio> : null}
+        </S.Center>
+      </S.Body>
 
       <S.Divider />
 
