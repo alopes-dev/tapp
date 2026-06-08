@@ -32,6 +32,9 @@ export default function WalletDetail() {
     )
   }
 
+  const walletLinks = wallet.links ?? []
+  const walletConnections = wallet.connections ?? []
+
   const onEdit = () => router.push(`/wallet/edit?id=${wallet.id}` as any)
   const onDelete = () => {
     Alert.alert('Delete wallet', `Delete "${wallet.label}"? This cannot be undone.`, [
@@ -84,10 +87,10 @@ export default function WalletDetail() {
             </S.Badge>
             <S.Pills>
               <S.Pill>
-                <S.PillText>{wallet.connections.length} Connected</S.PillText>
+                <S.PillText>{walletConnections.length} Connected</S.PillText>
               </S.Pill>
               <S.Pill>
-                <S.PillText>{wallet.links.length} Links</S.PillText>
+                <S.PillText>{walletLinks.length} Links</S.PillText>
               </S.Pill>
             </S.Pills>
           </S.ProfileCard>
@@ -99,7 +102,7 @@ export default function WalletDetail() {
               <S.AddPillText>Add</S.AddPillText>
             </S.AddPill>
           </S.SectionRow>
-          {wallet.links.length === 0 ? (
+          {walletLinks.length === 0 ? (
             <EmptyState
               icon="link-outline"
               title="No links added yet"
@@ -107,7 +110,7 @@ export default function WalletDetail() {
               onCtaPress={() => router.push(`/link/add?walletId=${wallet.id}` as any)}
             />
           ) : (
-            wallet.links.map((l) => (
+            walletLinks.map((l) => (
               <WalletLinkRow
                 key={l.id}
                 link={l}
@@ -120,10 +123,10 @@ export default function WalletDetail() {
           <S.SectionRow>
             <S.SectionTitle>Recent Connections</S.SectionTitle>
           </S.SectionRow>
-          {wallet.connections.length === 0 ? (
+          {walletConnections.length === 0 ? (
             <EmptyState icon="people-outline" title="No connections yet" />
           ) : (
-            wallet.connections.map((c) => <ConnectionRow key={c.id} connection={c} onMenu={() => onConnMenu(c.id)} />)
+            walletConnections.map((c) => <ConnectionRow key={c.id} connection={c} onMenu={() => onConnMenu(c.id)} />)
           )}
         </S.Scroll>
 

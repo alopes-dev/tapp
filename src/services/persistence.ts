@@ -29,7 +29,14 @@ export async function hydrateStores(): Promise<void> {
     linkClicks: analytics.linkClicks,
   })
   useDiscoveryStore.setState({ follows })
-  useWalletsStore.setState({ wallets: walletsBlob.wallets, activeId: walletsBlob.activeId })
+  // Normalize wallets persisted before per-wallet links/connections existed so
+  // every wallet always has these arrays (older data lacked them).
+  const normalizedWallets = (walletsBlob.wallets ?? []).map((w) => ({
+    ...w,
+    links: w.links ?? [],
+    connections: w.connections ?? [],
+  }))
+  useWalletsStore.setState({ wallets: normalizedWallets, activeId: walletsBlob.activeId })
 }
 
 export async function persistNow(): Promise<void> {

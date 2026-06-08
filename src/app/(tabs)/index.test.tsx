@@ -100,6 +100,18 @@ describe('My Wallet home', () => {
     expect(mockPush).toHaveBeenCalledWith('/u/robertfox')
   })
 
+  it('does not crash when a persisted wallet lacks links/connections (legacy data)', () => {
+    useWalletsStore.setState({
+      // a wallet shaped like the old persisted model (no links/connections)
+      wallets: [
+        { id: 'w1', type: 'business', label: 'Business', sublabel: 'profile', name: 'Robert Fox', bio: '', avatar: '', directMode: false, createdAt: '', updatedAt: '' } as any,
+      ],
+      activeId: 'w1',
+    })
+    const { getByText } = render(<Home />)
+    expect(getByText('Robert Fox')).toBeTruthy()
+  })
+
   it('shows recent connections from the discovery seed', () => {
     const { getByText } = render(<Home />)
     expect(getByText('Recent connected')).toBeTruthy()

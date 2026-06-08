@@ -27,7 +27,7 @@ export function WalletCard({
             <S.TypeSub>{wallet.sublabel}</S.TypeSub>
           </S.LabelCol>
           <S.CountCol>
-            <S.Count>{wallet.connections.length}+</S.Count>
+            <S.Count>{(wallet.connections ?? []).length}+</S.Count>
             <S.Connected>Connected</S.Connected>
           </S.CountCol>
         </S.TopRow>

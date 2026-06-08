@@ -61,7 +61,7 @@ export default function Home() {
 
   const activeWallet = wallets.find((w) => w.id === activeId) ?? wallets[0]
   const activeIndex = Math.max(0, wallets.findIndex((w) => w.id === activeWallet?.id))
-  const social = activeWallet ? activeWallet.links.filter((l) => l.category === 'social') : []
+  const social = (activeWallet?.links ?? []).filter((l) => l.category === 'social')
   const activeSocialCount = social.filter((l) => l.active).length
   const socialPlatforms = social.map((l) => l.platform).slice(0, 4)
   const recent = (activeWallet?.connections ?? []).slice(0, 3)
