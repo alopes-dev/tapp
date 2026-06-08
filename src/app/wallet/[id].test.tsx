@@ -16,6 +16,7 @@ import { Wallet } from '../../types'
 const wallet: Wallet = {
   id: 'w1', type: 'business', label: 'Business', sublabel: 'profile', name: 'Robert Fox',
   bio: 'CEO', avatar: '', directMode: true, createdAt: '', updatedAt: '',
+  cardTheme: 'minimal', color: '#4ADE80', gradient: null, icon: 'briefcase-outline', iconColor: '#FFFFFF',
   links: [
     { id: 'l1', walletId: 'w1', category: 'social', platform: 'instagram', label: 'Instagram', url: 'https://instagram.com/x', icon: 'instagram', iconColor: '#fff', active: true, clicks: 0, order: 0 },
   ],

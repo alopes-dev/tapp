@@ -11,3 +11,9 @@ jest.mock('expo-image', () => {
   const { Image } = require('react-native')
   return { Image }
 })
+
+// expo-linear-gradient → a plain View under test.
+jest.mock('expo-linear-gradient', () => {
+  const { View } = require('react-native')
+  return { LinearGradient: View }
+})

@@ -35,6 +35,11 @@ export async function hydrateStores(): Promise<void> {
     ...w,
     links: w.links ?? [],
     connections: w.connections ?? [],
+    cardTheme: w.cardTheme ?? 'minimal',
+    color: w.color ?? '#4ADE80',
+    gradient: w.gradient ?? null,
+    icon: w.icon ?? 'briefcase-outline',
+    iconColor: w.iconColor ?? '#FFFFFF',
   }))
   useWalletsStore.setState({ wallets: normalizedWallets, activeId: walletsBlob.activeId })
 }

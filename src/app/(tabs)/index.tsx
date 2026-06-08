@@ -49,6 +49,7 @@ export default function Home() {
       ensureSeeded({
         type: 'business', label: 'Business', sublabel: 'profile',
         name: profile.name, bio: profile.bio, avatar: profile.avatar, directMode: true,
+        cardTheme: 'minimal', color: '#4ADE80', gradient: null, icon: 'briefcase-outline', iconColor: '#FFFFFF',
         links: seedLinks, connections: seedConns,
       })
     } else {

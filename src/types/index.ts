@@ -50,6 +50,7 @@ export type SampleWallet = {
 }
 
 export type WalletType = 'business' | 'personal' | 'creative' | 'custom'
+export type WalletCardTheme = 'solid' | 'gradient' | 'minimal' | 'premium'
 
 // A link owned by a specific wallet (separate from the global linksStore that
 // powers the legacy /link screens + public profile).
@@ -87,6 +88,12 @@ export type Wallet = {
   bio: string
   avatar: string
   directMode: boolean
+  // appearance (personalization)
+  cardTheme: WalletCardTheme
+  color: string
+  gradient: [string, string] | null
+  icon: string // Ionicon name
+  iconColor: string
   links: WalletLink[]
   connections: Connection[]
   createdAt: string

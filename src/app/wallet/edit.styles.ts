@@ -1,6 +1,57 @@
 import { View, Text, Pressable, ScrollView } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
+import { LinearGradient } from 'expo-linear-gradient'
 import styled from 'styled-components/native'
+
+export const PreviewWrap = styled(View)`
+  margin-bottom: 16px;
+  align-items: center;
+`
+export const SwatchRow = styled(View)`
+  flex-direction: row;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 12px;
+`
+export const ColorSwatch = styled(Pressable)<{ $color: string; $selected: boolean }>`
+  width: 36px;
+  height: 36px;
+  border-radius: 18px;
+  background-color: ${({ $color }) => $color};
+  border-width: ${({ $selected }) => ($selected ? 3 : 0)}px;
+  border-color: ${({ theme }) => theme.colors.text};
+`
+export const GradPress = styled(Pressable)<{ $selected: boolean }>`
+  width: 36px;
+  height: 36px;
+  border-radius: 18px;
+  overflow: hidden;
+  border-width: ${({ $selected }) => ($selected ? 3 : 0)}px;
+  border-color: ${({ theme }) => theme.colors.text};
+`
+export const GradSwatch = styled(LinearGradient)`
+  flex: 1;
+`
+export const NoneSwatch = styled(Pressable)<{ $selected: boolean }>`
+  width: 36px;
+  height: 36px;
+  border-radius: 18px;
+  align-items: center;
+  justify-content: center;
+  background-color: ${({ theme }) => theme.colors.border};
+  border-width: ${({ $selected }) => ($selected ? 3 : 1)}px;
+  border-color: ${({ theme, $selected }) => ($selected ? theme.colors.text : theme.colors.textSecondary)};
+`
+export const IconSwatch = styled(Pressable)<{ $selected: boolean }>`
+  width: 40px;
+  height: 40px;
+  border-radius: 20px;
+  align-items: center;
+  justify-content: center;
+  background-color: ${({ theme }) => theme.colors.border};
+  border-width: ${({ $selected }) => ($selected ? 2 : 0)}px;
+  border-color: ${({ theme }) => theme.colors.accent};
+`
 
 export const Screen = styled(View)`
   flex: 1;

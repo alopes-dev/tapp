@@ -17,7 +17,7 @@ import { Wallet } from '../../types'
 
 const wallet: Wallet = {
   id: 'w1', type: 'business', label: 'Business', sublabel: 'profile', name: 'Robert Fox',
-  bio: 'CEO', avatar: '', directMode: false, links: [], connections: [], createdAt: '', updatedAt: '',
+  bio: 'CEO', avatar: '', directMode: false, cardTheme: 'minimal', color: '#4ADE80', gradient: null, icon: 'briefcase-outline', iconColor: '#FFFFFF', links: [], connections: [], createdAt: '', updatedAt: '',
 }
 
 describe('Edit Wallet', () => {
@@ -40,5 +40,24 @@ describe('Edit Wallet', () => {
     fireEvent.press(getByText('Creative'))
     fireEvent.press(getByText('Save changes'))
     expect(useWalletsStore.getState().wallets[0].type).toBe('creative')
+  })
+
+  it('saves appearance changes (color + card style)', () => {
+    const { getByText, getByTestId } = render(<EditWallet />)
+    fireEvent.press(getByTestId('color-#8B5CF6'))
+    fireEvent.press(getByText('Solid'))
+    fireEvent.press(getByText('Save changes'))
+    const w = useWalletsStore.getState().wallets[0]
+    expect(w.color).toBe('#8B5CF6')
+    expect(w.cardTheme).toBe('solid')
+  })
+
+  it('applies a gradient preset', () => {
+    const { getByText, getByTestId } = render(<EditWallet />)
+    fireEvent.press(getByTestId('gradient-0'))
+    fireEvent.press(getByText('Save changes'))
+    const w = useWalletsStore.getState().wallets[0]
+    expect(w.gradient).toEqual(['#8B5CF6', '#EC4899'])
+    expect(w.cardTheme).toBe('gradient')
   })
 })

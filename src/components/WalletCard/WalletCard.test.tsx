@@ -6,6 +6,7 @@ import { Wallet } from '../../types'
 const wallet: Wallet = {
   id: 'w1', type: 'business', label: 'Business', sublabel: 'profile', name: 'Robert Fox',
   bio: 'CEO at Orbix', avatar: '', directMode: false, createdAt: '', updatedAt: '',
+  cardTheme: 'minimal', color: '#4ADE80', gradient: null, icon: 'briefcase-outline', iconColor: '#FFFFFF',
   links: [],
   connections: [
     { id: 'c1', walletId: 'w1', name: 'A', avatar: '', location: 'LA', connectedAt: '' },

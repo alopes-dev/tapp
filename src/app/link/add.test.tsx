@@ -36,7 +36,7 @@ describe('Add Social Link', () => {
   it('adds the link to a specific wallet when walletId is provided', () => {
     useWalletsStore.setState({
       wallets: [
-        { id: 'w1', type: 'business', label: 'Business', sublabel: 'profile', name: 'R', bio: '', avatar: '', directMode: false, links: [], connections: [], createdAt: '', updatedAt: '' },
+        { id: 'w1', type: 'business', label: 'Business', sublabel: 'profile', name: 'R', bio: '', avatar: '', directMode: false, cardTheme: 'minimal', color: '#4ADE80', gradient: null, icon: 'briefcase-outline', iconColor: '#FFFFFF', links: [], connections: [], createdAt: '', updatedAt: '' },
       ],
       activeId: 'w1',
     })

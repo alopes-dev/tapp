@@ -9,6 +9,11 @@ const seed: Omit<Wallet, 'id' | 'createdAt' | 'updatedAt'> = {
   bio: 'CEO',
   avatar: '',
   directMode: true,
+  cardTheme: 'minimal',
+  color: '#4ADE80',
+  gradient: null,
+  icon: 'briefcase-outline',
+  iconColor: '#FFFFFF',
   links: [],
   connections: [],
 }

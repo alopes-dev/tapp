@@ -5,7 +5,7 @@ import { Wallet } from '../../types'
 
 const wallet: Wallet = {
   id: 'w1', type: 'business', label: 'Business', sublabel: 'profile', name: 'Robert Fox',
-  bio: 'CEO', avatar: '', directMode: false, links: [], connections: [], createdAt: '', updatedAt: '',
+  bio: 'CEO', avatar: '', directMode: false, cardTheme: 'minimal', color: '#4ADE80', gradient: null, icon: 'briefcase-outline', iconColor: '#FFFFFF', links: [], connections: [], createdAt: '', updatedAt: '',
 }
 
 const noop = () => {}
