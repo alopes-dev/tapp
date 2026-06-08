@@ -27,7 +27,9 @@ export const Fab = styled(Pressable)`
   width: 56px;
   height: 56px;
   border-radius: 28px;
-  background-color: ${({ theme }) => theme.colors.buttonBg};
+  /* theme text colour: dark circle in light mode, light circle in dark mode —
+     always high-contrast against the surface, with the lime "+" on top. */
+  background-color: ${({ theme }) => theme.colors.text};
   align-items: center;
   justify-content: center;
   margin-top: -20px;

@@ -53,7 +53,7 @@ export function CustomTabBar({ state, navigation }: BottomTabBarProps) {
           accessibilityLabel="Add link"
           onPress={() => router.push('/link/add' as any)}
         >
-          <Ionicons name="add" size={28} color="#FFFFFF" />
+          <Ionicons name="add" size={28} color={theme.colors.accent} />
         </S.Fab>
       </S.FabSlot>
       {right.map(renderTab)}

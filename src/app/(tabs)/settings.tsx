@@ -25,6 +25,8 @@ export default function Settings() {
           <Card>
             <Row label="Edit profile" onPress={() => router.push('/profile/edit' as any)} />
             <S.Divider />
+            <Row label="Following" onPress={() => router.push('/following' as any)} />
+            <S.Divider />
             <Row label="Share my wallet" onPress={() => router.push('/share' as any)} />
           </Card>
           <S.Version>Link Wallet · v1</S.Version>
